@@ -221,3 +221,32 @@ def test_brand_assets_served(A):
     assert c.get("/brand/fonts/montserrat-latin-700-normal.woff2").status_code == 200
     assert c.get("/brand/../app.py").status_code == 404
     assert c.get("/brand/secret.txt").status_code == 404
+
+
+def test_page_is_self_contained_and_map_configured(A):
+    html = A.app.test_client().get("/").get_data(as_text=True)
+    # no scripts or stylesheets from outside hosts (they would be blocked by the CSP anyway)
+    assert "cdnjs" not in html and '<script src="http' not in html and 'rel="stylesheet" href="http' not in html
+    for placeholder in ("/*__XLSX_LIB__*/", "/*__LEAFLET_JS__*/", "/*__LEAFLET_CSS__*/", "/*__MAP_CFG__*/", "__APP_VERSION__"):
+        assert placeholder not in html
+    assert "Leaflet 1.9.4" in html and "basemap.nationalmap.gov" in html
+    assert "v" + A.APP_VERSION in html
+
+
+def test_csp_allows_only_the_map_tile_host(A):
+    csp = A.app.test_client().get("/healthz").headers["Content-Security-Policy"]
+    img = next(p for p in csp.split(";") if p.strip().startswith("img-src"))
+    assert "https://basemap.nationalmap.gov" in img
+    script = next(p for p in csp.split(";") if p.strip().startswith("script-src"))
+    assert "http" not in script
+
+
+def test_map_tile_setting(A):
+    assert A.map_layers("none") == []
+    assert A.map_layers("OSM")[0]["url"].startswith("https://tile.openstreetmap.org/")
+    custom = A.map_layers("https://tiles.example.edu/{z}/{x}/{y}.png")
+    assert custom[0]["url"] == "https://tiles.example.edu/{z}/{x}/{y}.png"
+    assert A.tile_origins(custom) == ["https://tiles.example.edu"]
+    assert A.map_layers("http://insecure.example/{z}/{x}/{y}.png") == []
+    assert A.map_layers("https://x.example/{z}/{x}/{y}.png; script-src *") == []
+    assert A.map_layers("https://x.example/{z}/{x}/{y}.png'><script>") == []

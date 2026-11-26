@@ -3,14 +3,16 @@
 > **Deploying or running it for the team? See [DEPLOY.md](DEPLOY.md)**: the production checklist, settings, logs and troubleshooting.
 
 A single web app for the Harvest database. Everyone signs in with their SQL
-Server login and sees five tabs:
+Server login and sees these tabs:
 
 | Tab | What it does | Needs (SQL Server permission) |
 |---|---|---|
-| **Explore data** | Browse the analysis-ready datasets, filter them, download as Excel or CSV. | SELECT on `irbs.vw_harvest_*` |
-| **Data quality** | ETL rejects and quality issues, with a plain-English reason and what to check for each. Open an issue to see the raw Access record. Record decisions one at a time or in bulk. | SELECT on `irbs.vw_etl_*`; EXECUTE on `irbs.usp_set_issue_review` to record decisions |
+| **Explore data** | Browse the analysis-ready datasets, filter them, download as Excel or CSV. Charts: bars, **heatmaps** (reach / month / species × year), **species composition** by year, a **map over time** with a year slider, CPUE trend lines and length-frequency. | SELECT on `irbs.vw_harvest_*` |
+| **Data quality** | ETL rejects and quality issues, with a plain-English reason and what to check for each. Open an issue to see the raw Access record. Record decisions one at a time or in bulk. Also lists the **Access tables that are not in the master database** (archive-only, lookup lists, unknown tables) and compares rows in the file with rows in the master tables. | SELECT on `irbs.vw_etl_*`; EXECUTE on `irbs.usp_set_issue_review` to record decisions |
 | **Data entry** | Enter a new sampling event (site, water, nets, fish counts, weights). Check it, then submit it. It's **held for review**. | role `irbs_data_entry` |
 | **Ask IRBS** | Ask a question in plain English ("How many fish were sampled in 2021?"). A local model (Ollama) writes the SQL, the app runs it read-only and answers, showing the SQL and the result table. | SELECT on `irbs.vw_harvest_*`; Ollama running (see DEPLOY.md §5) |
+| **Database guide** | How the database is organised: how Access rows flow into the master tables, where each Access table goes (with column-by-column mapping), a live list of tables and columns, and tools to trace an Access row to its master records (and back). | SELECT on the tables you want to look into |
+| **Data upload** | Administrators only. Upload an Access file and import it with the verified importer, phase by phase (Review / Import / Retry), with previews, typed approvals, reports, and the holds and rejects across batches. | login listed in `IRBS_ADMIN_LOGINS`; the importer's write permissions; a Windows host with the Access driver (DEPLOY.md §5) |
 | **Review** | Shown only to reviewers. Approve to load into the master Harvest tables, or reject with a reason. | role `irbs_data_reviewer` |
 
 ## How Ask IRBS works
@@ -89,8 +91,11 @@ dropped on sign-out or after 30 idle minutes (`IRBS_IDLE_MINUTES`).
 | `web/app.py` | The web server and API. |
 | `portal_core.py` | Shared code: dataset definitions, column descriptions, issue-code reasons, database connection. |
 | `xlsx.mini.min.js` | Excel export library (SheetJS, Apache-2.0). |
+| `leaflet.min.js`, `leaflet.css` | Map library (Leaflet 1.9.4, BSD-2-Clause, see `leaflet.LICENSE.txt`). Served inside the page, so no outside script host is needed. |
 | `brand/` | IRBS design-system assets: IRBS and Illinois logos, plus the Montserrat, Source Sans 3 and Atkinson Hyperlegible fonts (SIL OFL). |
-| `sql/45_…` – `sql/49_…` | Database objects: views, data entry, indexes, roles and permissions. |
+| `sql/45_…` – `sql/50_…` | Database objects: views, data entry, indexes, roles and permissions, source-table coverage views. |
+| `IRBS_Import_Readable.py` | The verified Access importer. Used **unchanged** by the Data upload tab (and still runs on its own from a console). |
+| `web/import_service.py` | Runs the importer for the web app: background jobs, the signed-in login, previews, report files. |
 | `tests/` | Automated checks of the web app (no database needed): `python -m pytest tests -q`. |
 | `DEPLOY.md` | Production deployment guide. |
 | `46_build_data_portal.py` + `portal_template.html` | Optional: build a one-file offline snapshot of the datasets to send to people who have no login. |

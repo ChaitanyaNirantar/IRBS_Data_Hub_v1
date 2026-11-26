@@ -3,3 +3,5 @@ flask>=3.0,<4
 waitress>=3.0,<4
 pyodbc>=5.1,<6
 pandas>=2.1,<4
+# Data upload tab (the Access importer, IRBS_Import_Readable.py). Needs Python 3.11+.
+sqlalchemy>=2.0,<3

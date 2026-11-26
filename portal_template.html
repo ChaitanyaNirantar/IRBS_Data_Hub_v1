@@ -495,7 +495,9 @@ $("allXlsx").onclick = async () => {
 };
 function alertBox(msg){ $("count").textContent = msg; }
 $("csvBtn").onclick = () => {
-  const q = v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  // prefix text Excel would treat as a formula (=, +, -, @) so opening the CSV can't run anything
+  const safe = v => (typeof v === "string" && /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) ? "'" + v : v;
+  const q = v => { const s = String(safe(v) ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
   const lines = [cur.cols.map(c => c.name).join(",")].concat(filtered.map(i => cur.cols.map(c => q(c.values[i])).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv"}));

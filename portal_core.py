@@ -516,3 +516,210 @@ def pack_dataset(ds: dict, df: pd.DataFrame) -> dict:
         "rows": len(df), "columns": cols_out}
 
 
+
+
+# ---------------------------------------------------------------------
+# Database guide: where each Access table goes, what each master table holds.
+# ACCESS_SOURCES mirrors routing_RULES / routing_ARCHIVE in IRBS_Import_Readable.py
+# (tests/test_guide.py fails if the two drift apart).
+# ---------------------------------------------------------------------
+SOURCE_DATABASE = "AC Master / Fish Collection"
+
+ACCESS_SOURCES = [
+    {"access": "Site Data", "baseline": "snapshot_2024_site_data", "logical": "Site Data", "target": "harvest_event", "adapter": "site",
+     "also": ["sampling_occurrence", "generated_location", "harvest_environment"],
+     "views": ["vw_harvest_site_event", "vw_harvest_catch", "vw_harvest_net_effort"],
+     "grain": "One row per sampling visit: a site on a date with a crew (Site_Code).",
+     "how": "Each Site Data row becomes one harvest_event. Its date/time goes to sampling_occurrence, the "
+            "coordinates to generated_location and the water readings (depth, Secchi, temperature, DO, "
+            "conductivity) to harvest_environment. Identical double entries are merged into one event."},
+    {"access": "Net Data", "baseline": "snapshot_2024_net_data", "logical": "Net Data", "target": "harvest_net_set", "adapter": "net",
+     "also": ["gear"], "views": ["vw_harvest_net_effort", "vw_harvest_catch_per_net"],
+     "grain": "One row per net set (Site_Code + Net_Number_Code).",
+     "how": "Each Net Data row becomes one harvest_net_set, attached to its harvest_event through Site_Code. "
+            "Set/pull times are combined with the site date; Gear_Type is looked up (or added) in gear."},
+    {"access": "Fish Count", "baseline": "snapshot_2024_fish_count", "logical": "Fish Count", "target": "harvest_catch_summary", "adapter": "fish",
+     "also": [], "views": ["vw_harvest_catch", "vw_harvest_catch_per_net", "vw_harvest_site_event"],
+     "grain": "One row per species counted at a site, usually per net.",
+     "how": "Each Fish Count row becomes one harvest_catch_summary. It always links to the event (Site_Code); it "
+            "links to a net only when Net_Number_Code matches exactly one loaded net, otherwise catch_level = EVENT."},
+    {"access": "Weight Data", "baseline": "snapshot_2024_weight_data", "logical": "Weight Data", "target": "harvest_weight_record", "adapter": "weight",
+     "also": ["harvest_weight_summary"], "views": ["vw_harvest_weights_by_site", "vw_harvest_site_event"],
+     "grain": "One row per weighing at a site, with columns per carp group.",
+     "how": "Each Weight Data row becomes one harvest_weight_record. Its group columns (BHCP, SVCP, GSCP, "
+            "Hybrid, Unsorted, Total) are unpivoted into one harvest_weight_summary row each, in kg."},
+    {"access": "Bycatch Data", "baseline": "snapshot_2024_bycatch_data", "logical": "Bycatch Data", "target": "harvest_individual_observation",
+     "adapter": "bycatch", "also": [], "views": ["vw_harvest_individual_fish"],
+     "grain": "One row per individual non-target fish measured.",
+     "how": "Each row becomes one harvest_individual_observation with observation_role = BYCATCH."},
+    {"access": "Jaw Tags", "baseline": "jaw_tags", "logical": "Jaw Tags", "target": "harvest_individual_observation", "adapter": "jaw",
+     "also": ["tag", "harvest_tag_deployment"], "views": ["vw_harvest_individual_fish", "vw_harvest_tag_deployments"],
+     "grain": "One row per fish that received a jaw tag.",
+     "how": "The fish becomes a harvest_individual_observation (TAGGED); the tag number goes to tag and the "
+            "tagging to harvest_tag_deployment."},
+    {"access": "Jaw Tagging Info", "baseline": "snapshot_2024_jaw_tagging_info", "logical": "Jaw Tags", "target": "harvest_individual_observation", "adapter": "jaw",
+     "also": ["tag", "harvest_tag_deployment"], "views": ["vw_harvest_individual_fish", "vw_harvest_tag_deployments"],
+     "grain": "Another name for the Jaw Tags table in some Access versions.",
+     "how": "Loaded exactly like Jaw Tags. An Access file must not contain both."},
+    {"access": "Acoustic Tags (OLD)", "baseline": "snapshot_2024_acoustic_tags_old", "logical": "Acoustic Tags", "target": "harvest_individual_observation",
+     "adapter": "acoustic", "also": ["tag", "harvest_tag_deployment"],
+     "views": ["vw_harvest_individual_fish", "vw_harvest_tag_deployments"],
+     "grain": "One row per fish that received an acoustic tag.",
+     "how": "The fish becomes a harvest_individual_observation; the transmitter goes to tag and the tagging to "
+            "harvest_tag_deployment."},
+    {"access": "Jaw_Tag_Recaptures (OLD)", "baseline": "snapshot_2024_jaw_tag_recaptures_old", "logical": "Jaw_Tag_Recaptures", "target": "harvest_tag_encounter",
+     "adapter": "recaptures", "also": [], "views": ["vw_harvest_tag_recaptures"],
+     "grain": "One row per recapture of a jaw-tagged fish (older table).",
+     "how": "Each row becomes a harvest_tag_encounter, linked to the original deployment by tag number when "
+            "exactly one matches."},
+    {"access": "Acoustic Tagging Info", "baseline": "snapshot_2024_acoustic_tagging_info", "logical": "Tagging Info", "target": "harvest_translocation_summary",
+     "adapter": "tagging", "also": [], "views": ["vw_harvest_translocation"],
+     "grain": "Counts and weights of fish moved, by agency and release pool.",
+     "how": "Each row becomes one harvest_translocation_summary attached to its event."},
+    {"access": "Recaptured Fish", "baseline": "snapshot_2024_recaptured_fish", "logical": "Recaptured Fish", "target": "harvest_tag_encounter",
+     "adapter": "recaptured", "also": ["harvest_individual_observation"],
+     "views": ["vw_harvest_tag_recaptures", "vw_harvest_individual_fish"],
+     "grain": "One row per recaptured tagged fish (current table).",
+     "how": "The recapture becomes a harvest_tag_encounter and the fish a harvest_individual_observation "
+            "(TAG_RECAPTURE)."},
+    {"access": "SeaCarp Updated 2020_09_24", "baseline": "snapshot_2024_seacarp_updated_2020_09_24", "logical": "SeaCarp Updated 2020_09_24",
+     "target": "harvest_individual_observation", "adapter": "seacarp", "also": ["harvest_age_estimate"],
+     "views": ["vw_harvest_individual_fish"],
+     "grain": "One row per fish worked up in the lab (length, weight, sex, gonads, ages).",
+     "how": "Each fish becomes a harvest_individual_observation (WORKED_UP); each age reading (pectoral spine, "
+            "post-cleithrum, combined) becomes a harvest_age_estimate row."},
+]
+ACCESS_ARCHIVE = {
+    "SeaCarp (OLD)": "Older copy of the SeaCarp table, replaced by 'SeaCarp Updated 2020_09_24'. Kept only in the raw archive.",
+    "VR100 Data": "Acoustic receiver (VR100) detections. Not migrated yet; planned for the shared remote-detection tables.",
+    "Leading Edge Fish Demographics": "Leading-edge study table. Kept only in the raw archive; not mapped to master tables yet.",
+}
+LOOKUP_PREFIXES = ("tblk_", "tbllk_")
+SOURCE_ORDER = ["Site Data", "Net Data", "Fish Count", "Weight Data", "Bycatch Data", "Jaw Tags", "Jaw Tagging Info",
+                "Acoustic Tags (OLD)", "Jaw_Tag_Recaptures (OLD)", "Acoustic Tagging Info", "Recaptured Fish",
+                "SeaCarp Updated 2020_09_24"]
+
+
+def source_status(access_table: str) -> dict:
+    """How the importer treats an Access table: LOADED (into master tables), ARCHIVE, LOOKUP or UNKNOWN."""
+    s = next((x for x in ACCESS_SOURCES if x["access"] == access_table), None)
+    if s:
+        return {"status": "LOADED", "target": s["target"], "logical": s["logical"],
+                "note": f"Loaded into irbs.{s['target']}" + (f" (+ {', '.join(s['also'])})" if s["also"] else "") + "."}
+    if access_table in ACCESS_ARCHIVE:
+        return {"status": "ARCHIVE", "note": ACCESS_ARCHIVE[access_table]}
+    if access_table.lower().startswith(LOOKUP_PREFIXES):
+        return {"status": "LOOKUP", "note": "Access pick list (lookup). The master database keeps its own reference "
+                                            "tables (species, gear, locations), so this is kept only in the raw archive."}
+    return {"status": "UNKNOWN", "note": "Not recognised by the importer. Its rows are held (UNKNOWN_SOURCE_TABLE) and "
+                                         "kept in the raw archive until a loader is written for it."}
+
+
+# Field-level mapping for the main tables (Access column -> master table.column).
+FIELD_MAPS = {
+    "Site Data": [
+        ("ID", "harvest_event.source_record_id", "Kept as the link back to Access (also in source_record_map)."),
+        ("Site_Code", "harvest_event.source_site_code", "Used to attach nets, catches and weights."),
+        ("Date + Time", "sampling_occurrence.occurrence_dt", "time_basis says whether a time was recorded."),
+        ("Site_Name", "harvest_event.source_site_name", ""),
+        ("Site_description", "harvest_event.source_site_description; generated_location.location_description", ""),
+        ("Latitude, Longitude", "generated_location.latitude / longitude", "Same coordinates share one location."),
+        ("Fishermen", "harvest_event.source_fishermen", ""),
+        ("Data_Collector", "harvest_event.data_collector", ""),
+        ("Tagging", "harvest_event.tagging_activity", "Yes/No -> 1/0."),
+        ("Data Taken With Tablet?", "harvest_event.data_taken_with_tablet", "Yes/No -> 1/0."),
+        ("Depth", "harvest_environment.water_depth_m", ""),
+        ("Secchi_CM", "harvest_environment.secchi_depth_cm", ""),
+        ("Water_Temp", "harvest_environment.water_temp_c", ""),
+        ("DO", "harvest_environment.dissolved_oxygen", ""),
+        ("Conductivity", "harvest_environment.specific_conductivity", ""),
+        ("Comments", "harvest_event.comments", ""),
+    ],
+    "Net Data": [
+        ("ID", "harvest_net_set.source_record_id", ""),
+        ("Site_Code", "harvest_net_set.harvest_event_id", "Through the event with that Site_Code."),
+        ("Net_Number_Code", "harvest_net_set.source_net_number_code", "Used to attach catches to the net."),
+        ("Net_Number", "harvest_net_set.net_number", ""),
+        ("Gear_Type", "harvest_net_set.gear_id -> gear", ""),
+        ("Yardage", "harvest_net_set.yardage", ""),
+        ("Set_Time, Pull_Time", "harvest_net_set set / pull date-times", "Combined with the site date."),
+        ("Soak_Time", "harvest_net_set soak time (hours)", "Checked against set/pull (SOAK_TIME_MISMATCH)."),
+        ("Mesh_Size, Twine, Twine_Dia_(mm), Ply, Color", "harvest_net_set.mesh_size, twine, twine_diameter_mm, ply, color", ""),
+        ("Net_Depth, Set_Type", "harvest_net_set.net_depth, set_type", ""),
+        ("Comments", "harvest_net_set.comments", ""),
+    ],
+    "Fish Count": [
+        ("ID", "harvest_catch_summary.source_record_id", ""),
+        ("Site_Code", "harvest_catch_summary.harvest_event_id", "Always set."),
+        ("Net_Number_Code", "harvest_catch_summary.harvest_net_set_id", "Only when it matches exactly one net."),
+        ("Species", "harvest_catch_summary species", "Species 'NONE' with no catch = a net with no fish (catch 0)."),
+        ("Catch", "harvest_catch_summary.catch_count", "Must be a whole number."),
+        ("Removed", "harvest_catch_summary.removed (+ source_removed)", "Original text kept."),
+        ("Spawning_Scars", "harvest_catch_summary.spawning_scars", ""),
+        ("Condition", "harvest_catch_summary.condition", ""),
+    ],
+    "Weight Data": [
+        ("ID", "harvest_weight_record.source_record_id", ""),
+        ("Site_Code", "harvest_weight_record.harvest_event_id", ""),
+        ("BHCP / SVCP / GSCP _Weight_kg (or _g)", "harvest_weight_summary (group_name, weight_kg)", "One summary row per group, grams converted to kg."),
+        ("Hybrid_Weight, Unsorted_spp_Weight", "harvest_weight_summary", "weight_type hybrid_total / unsorted_total."),
+        ("Total_Weight", "harvest_weight_summary (event_total)", "The total as typed in Access."),
+        ("Comments", "harvest_weight_record.comments", ""),
+    ],
+    "Acoustic Tagging Info": [
+        ("Site_Code", "harvest_translocation_summary.harvest_event_id", ""),
+        ("Agency", "harvest_translocation_summary.agency", ""),
+        ("Translocated", "harvest_translocation_summary.translocated (+ source value)", ""),
+        ("Release Pool", "harvest_translocation_summary.source_release_pool", ""),
+        ("Species", "harvest_translocation_summary.source_species_code", ""),
+        ("Count", "harvest_translocation_summary.fish_count", ""),
+        ("Weight_kg", "harvest_translocation_summary.weight_kg", ""),
+    ],
+    "Bycatch Data": [
+        ("ID", "harvest_individual_observation.source_record_id", "source_table = 'Bycatch Data', observation_role = BYCATCH."),
+        ("Site_Code, Net_Number_Code", "harvest_individual_observation.harvest_event_id / harvest_net_set_id", ""),
+        ("Species", "harvest_individual_observation.source_species_code", ""),
+        ("Length_mm, Length_ETF_mm", "harvest_individual_observation.length_mm, length_etf_mm", ""),
+        ("Gonad_Weight_g, Gonad_Stage", "harvest_individual_observation.gonad_weight_g, gonad_stage", ""),
+        ("Sex", "harvest_individual_observation.sex (+ source_sex)", "Standardised; original text kept."),
+        ("Spawning_Scars", "harvest_individual_observation.spawning_scars", ""),
+        ("Removed", "harvest_individual_observation.removed (+ source_removed)", ""),
+    ],
+}
+
+# What each master / staging table holds (shown in the Database guide)
+TABLE_DOCS = {
+    "irbs.sampling_occurrence": "When and where sampling happened (date/time, time basis, location). Shared across programs.",
+    "irbs.generated_location": "Coordinates and a description for each sampled place.",
+    "irbs.harvest_event": "One Harvest sampling visit (Access Site Data). The parent of nets, catches, weights and fish.",
+    "irbs.harvest_environment": "Water readings at the event: depth, Secchi, temperature, DO, conductivity.",
+    "irbs.gear": "Gear types (from Net Data Gear_Type).",
+    "irbs.harvest_net_set": "One net set at an event, with yardage and set/pull times (Access Net Data).",
+    "irbs.harvest_catch_summary": "Fish counted by species for an event, and for a net when the net is known (Access Fish Count).",
+    "irbs.harvest_weight_record": "One weighing record at an event (Access Weight Data).",
+    "irbs.harvest_weight_summary": "Weights per carp group for a weight record, in kg.",
+    "irbs.harvest_individual_observation": "One row per individual fish: bycatch, tagged, recaptured or lab worked-up.",
+    "irbs.harvest_age_estimate": "Age readings for an individual fish (pectoral spine, post-cleithrum, combined).",
+    "irbs.tag": "Physical tags (jaw or acoustic) by number.",
+    "irbs.harvest_tag_deployment": "A tag put on a fish at an event.",
+    "irbs.harvest_tag_encounter": "A later recapture or encounter of a tagged fish.",
+    "irbs.harvest_translocation_summary": "Counts and weights of fish moved, by agency and release pool.",
+    "irbs.species": "Species reference list (codes and common names).",
+    "irbs.source_record_map": "Lineage: which Access row (database, table, ID) became which master row (table, ID).",
+    "irbs.etl_run": "One row per load run or phase, with row counts.",
+    "irbs.etl_reject": "Access rows that were not loaded, with the reason and the full raw row.",
+    "irbs.etl_quality_issue": "Rows that loaded but were flagged for a look.",
+    "irbs.platform_phase": "Each approved import phase: batch, phase, plan hash, who approved it and its report.",
+    "raw_ac.platform_batch": "One row per Access file imported (batch_id = the file's SHA-256), with its table list.",
+    "raw_ac.platform_row": "Every row of every Access table, exactly as read, stored as JSON. Never changed.",
+    "stg.platform_row": "The importer's decision for each raw row: CANDIDATE, SKIP, HOLD, REJECT or ARCHIVE, with a reason.",
+    "entry.submission": "Data-entry submissions waiting for review (Data entry tab). Not master data until approved.",
+}
+
+DISPOSITIONS = {
+    "CANDIDATE": "New row the loader will try to insert. It can still be rejected by the loader's own checks.",
+    "SKIP": "Already in the master database with the same contents. Nothing to do.",
+    "HOLD": "Not loaded; needs a person to look (e.g. a historical row was edited in Access, unknown table, possible net re-key).",
+    "REJECT": "Cannot be loaded as is (e.g. missing or duplicate ID). Fix it in Access.",
+    "ARCHIVE": "Kept only in the raw archive by design (lookup lists, retired tables).",
+}

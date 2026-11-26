@@ -13,11 +13,15 @@ venv/
 web/portal_core.py
 web/hub.html
 web/xlsx.mini.min.js
+web/leaflet.min.js
+web/leaflet.css
+web/IRBS_Import_Readable.py
 web/brand/
 
 # Generated outputs
 output/
 reports/
+IRBS_reports/
 
 # IDE
 .idea/workspace.xml

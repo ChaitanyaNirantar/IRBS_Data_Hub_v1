@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IRBS Data Hub · Illinois River Biological Station</title>
 <link rel="icon" type="image/png" href="brand/illinois-block-i.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>/*__LEAFLET_CSS__*/</style>
 <style>
 /* IRBS brand typefaces, served with the app (SIL OFL) - no dependency on Google Fonts */
 @font-face{font-family:"Montserrat";font-weight:600;font-style:normal;font-display:swap;src:url(brand/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
@@ -291,6 +291,61 @@ thead th{font:700 12px/16px var(--font-data);color:var(--text);background:var(--
 .chip{font:700 11px/1.6 var(--font-data);border-radius:var(--radius-sm);letter-spacing:.02em}
 code{font-family:var(--font-mono)}
 svg text{font-family:var(--font-data);font-size:11px;fill:var(--storm)}
+/* Explore charts (v1.3): controls, legends, map */
+.chctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 6px}
+.chctl .seg{align-self:end}
+.chctl #chCsv{margin-left:auto}
+.chtitle{font:700 14px/1.3 var(--font-display);margin-top:6px}
+.leg{display:flex;align-items:center;gap:8px;font:12px var(--font-data);color:var(--text-2);margin-top:6px;flex-wrap:wrap}
+.leg i{display:inline-block;width:160px;height:10px;border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:12.5px var(--font-data);color:var(--text);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.mapctl{display:flex;align-items:center;gap:12px;margin:4px 0 2px}
+.mapctl input[type=range]{width:min(420px,60%);padding:0;accent-color:var(--illini-blue)}
+.mapctl b{font:700 15px var(--font-display);min-width:80px}
+#exMap{height:460px;border-radius:var(--radius-md);overflow:hidden;margin-top:10px;border:1px solid var(--border)}
+#exMap .mapyear{font:700 26px/1 var(--font-display);color:var(--illini-blue);background:rgba(255,255,255,.88);padding:6px 10px;border-radius:6px;box-shadow:var(--shadow)}
+#exMap .mapleg{background:rgba(255,255,255,.92);color:#13294B;padding:8px 10px;border-radius:6px;font:12px var(--font-data);box-shadow:var(--shadow)}
+#exMap .mapleg .leg{color:#13294B;margin-top:2px}#exMap .mapleg .leg i{width:120px}
+#exMap .mapleg .fine{color:#52514e}
+.leaflet-container{font-family:var(--font-sans)}
+/* Database guide + Data upload (v1.4) */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:6px}
+@media (max-width:1100px){.flow{grid-template-columns:1fr 1fr}}
+.flow .fb{position:relative;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface-2)}
+.flow .fb b{display:block;font:700 14px/1.3 var(--font-display);margin-bottom:2px}
+.flow .fb .sch{font:700 11px/1.4 var(--font-data);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
+.flow .fb p{margin:6px 0 0;font-size:13px;color:var(--text-2)}
+.flow .fb code{font-size:11.5px}
+.flow .fb:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);font-weight:700;color:var(--storm);z-index:1}
+@media (max-width:1100px){.flow .fb::after{display:none}}
+.flow-side{margin-top:10px;font-size:13px;color:var(--text-2)}
+.kv{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:3px 14px;font-size:13px;margin:6px 0}
+.kv dt{color:var(--text-2);font-family:var(--font-mono);font-size:12px;overflow-wrap:anywhere}.kv dd{margin:0;overflow-wrap:anywhere}
+.trace h4{margin:14px 0 4px;font:700 13px var(--font-display)}
+.gd-table{border:1px solid var(--border);border-radius:9px;margin-bottom:6px}
+.gd-table summary{cursor:pointer;padding:8px 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.gd-table summary::-webkit-details-marker{display:none}
+.gd-table summary .nm{font-family:var(--font-mono);font-size:13px;font-weight:600}
+.gd-table summary .ds{color:var(--text-2);font-size:13px;flex:1;min-width:200px}
+.gd-table .cols{padding:2px 12px 10px;display:flex;flex-wrap:wrap;gap:4px 6px}
+.gd-table .cols code{font-size:11.5px}
+.gd-schema{font:700 11px var(--font-data);letter-spacing:.06em;text-transform:uppercase;color:var(--storm);margin:14px 0 6px}
+.faq dt{font-weight:650;margin-top:10px}.faq dd{margin:2px 0 0;color:var(--text-2);font-size:13px}
+.upload{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:2px dashed var(--border-2);border-radius:10px;padding:14px}
+.upload input[type=file]{width:auto;flex:1;min-width:220px;border:0;padding:0;background:none}
+.upload.drag{border-color:var(--accent);background:var(--accent-bg)}
+.bar2{flex-basis:100%;height:8px;background:var(--surface-3);border-radius:99px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--illini-blue);transition:width .2s}
+.console{background:#0b1626;color:#d8e2f0;font:12px/1.5 var(--font-mono);border-radius:9px;padding:10px 12px;max-height:320px;overflow:auto;white-space:pre-wrap;margin:8px 0 0}
+.phases td{vertical-align:top}.phases tr.next td{background:var(--accent-bg)}
+.envchip{font:700 11px var(--font-data);letter-spacing:.06em;padding:2px 8px;border-radius:4px}
+.env-production{background:var(--err);color:#fff}.env-test{background:var(--ok);color:#fff}
+.approve{border:2px solid var(--warn);background:var(--warn-bg);border-radius:10px;padding:12px 14px;margin-top:12px}
+.approve.prod{border-color:var(--err);background:var(--err-bg)}
+.approve .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;margin-top:8px}
+.phrase{font:12px var(--font-mono);overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;display:block}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:var(--surface-2)}
 .ds{font-size:14.5px;border-radius:var(--radius-md);border-left:3px solid transparent}
 .ds[aria-current="true"]{background:var(--accent-bg);color:var(--text);border-left-color:var(--illini-orange)}
 .ds .n{font-family:var(--font-data)}
@@ -381,6 +436,8 @@ a{color:var(--accent-ink)}
       <button class="tab" role="tab" data-tab="quality" aria-selected="false">Data quality</button>
       <button class="tab" role="tab" data-tab="entry" aria-selected="false">Data entry</button>
       <button class="tab" role="tab" data-tab="ask" aria-selected="false">Ask IRBS</button>
+      <button class="tab" role="tab" data-tab="guide" aria-selected="false">Database guide</button>
+      <button class="tab" role="tab" data-tab="upload" aria-selected="false" hidden>Data upload</button>
       <button class="tab" role="tab" data-tab="review" aria-selected="false" hidden>Review <span class="badge" id="pendBadge" hidden></span></button>
     </nav>
     <div class="bar-right">
@@ -405,7 +462,7 @@ a{color:var(--accent-ink)}
         <div class="filters" id="exQuick" style="margin-top:12px"></div>
         <div class="stats" id="exStats"></div>
         <div id="exChart"></div>
-        <div id="exMap" style="height:420px;border-radius:var(--radius-md);overflow:hidden;margin-top:14px;display:none" aria-label="Sampling site map"></div>
+        <div id="exMap" hidden role="region" aria-label="Map of the filtered rows"></div>
         <details class="help" id="exHelp"><summary>How to read this</summary><div class="hb" id="exHelpBody"></div></details>
       </div>
       <div class="card">
@@ -457,6 +514,17 @@ a{color:var(--accent-ink)}
             <li><b>✔ Reconciled</b>: Source = Loaded + Rejected <i>and</i> every rejected row is logged in the issue list. Nothing was silently lost.</li>
             <li><b>⚠ Check</b>: the numbers don't add up. Investigate before trusting that phase's data.</li></ul></div></details></div>
     </div>
+  </div>
+  <div class="card" style="margin-top:16px" id="qaSrcCard">
+    <h2>Access tables not in the master database</h2>
+    <p class="hint" id="qaSrcHint">Tables in the Access file that the importer keeps only in the raw archive, or doesn't recognise.</p>
+    <div id="qaSrc"><div class="loading"><span class="spinner"></span></div></div>
+    <details class="help"><summary>How to read this</summary><div class="hb">
+      <ul><li>The list comes from the <b>latest Access file imported</b> with the Data upload tab. Every table in that file is stored in the raw archive (<code>raw_ac.platform_row</code>), row for row, but only some are loaded into the master tables.</li>
+        <li><span class="chip c-neutral">Archive only</span> the importer keeps it on purpose without loading it (retired tables, or data waiting for its own module, like VR100 detections).</li>
+        <li><span class="chip c-neutral">Lookup list</span> an Access pick list (<code>tblk_…</code>). The master database has its own reference tables, so nothing is lost.</li>
+        <li><span class="chip c-warn">Unknown table</span> a table the importer doesn't recognise, for example one added in Access recently. Its rows are held and not loaded. Ask the database administrators whether it needs a loader.</li>
+        <li><b>Tables that are loaded</b> compares the rows in the file with the rows linked to master records. <i>Not in master</i> rows are usually holds or rejects; see the issue list above or the Data upload tab.</li></ul></div></details>
   </div>
   <div class="card" style="margin-top:16px" id="qaListCard">
     <h2>Issue list</h2>
@@ -587,6 +655,97 @@ a{color:var(--accent-ink)}
   </div>
 </main>
 
+<!-- ================= DATABASE GUIDE ================= -->
+<main class="page" id="tab-guide" hidden>
+  <div class="head"><div><h1>Database guide</h1><p>How the IRBS database is organised, where each Access table ends up, and how to trace any number back to the Access row it came from.</p></div></div>
+  <div class="card">
+    <h2>How data gets into the database</h2>
+    <p class="hint">Every Access file goes through the same four steps. Nothing is overwritten: each step keeps what came before.</p>
+    <div class="flow" id="gdFlow"></div>
+  </div>
+  <div class="card">
+    <h2>Where does each Access table go?</h2>
+    <p class="hint">One row per Access table. <b>Fields</b> shows which Access column goes to which master column.</p>
+    <div class="tbl-wrap" id="gdSources"></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h2>Trace an Access row</h2>
+      <p class="hint">Pick the Access table and type the row's <code>ID</code>. You'll see what the importer decided, which master rows it became, and any reject or quality issue.</p>
+      <form class="filters" id="gdTraceForm" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto">
+        <label class="f">Access table<select id="gdTraceTable"></select></label>
+        <label class="f">ID<input id="gdTraceId" placeholder="e.g. 1234" autocomplete="off"></label>
+        <button class="btn primary" type="submit">Trace</button>
+      </form>
+      <div id="gdTrace"></div>
+    </div>
+    <div class="card">
+      <h2>Look up a master record</h2>
+      <p class="hint">Pick a master table and type its ID (for example a <code>harvest_event_id</code> from Explore). You'll see the record and the Access rows behind it.</p>
+      <form class="filters" id="gdRecForm" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto">
+        <label class="f">Master table<select id="gdRecTable"></select></label>
+        <label class="f">ID<input id="gdRecId" inputmode="numeric" placeholder="e.g. 42" autocomplete="off"></label>
+        <button class="btn primary" type="submit">Look up</button>
+      </form>
+      <div id="gdRec"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="toolbar" style="margin:0"><div><h2>Tables and views in the database</h2><p class="hint" style="margin:0">Live from the database: what your login can see, with row counts and columns. Click a name to see its columns.</p></div>
+      <input type="search" id="gdFind" placeholder="Find a table or column…" style="max-width:260px"></div>
+    <div id="gdTables" style="margin-top:10px"><div class="loading"><span class="spinner"></span></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Where do I find…?</h2><div id="gdFaq"></div></div>
+    <div class="card"><h2>Words you'll see</h2><div id="gdGloss"></div></div>
+  </div>
+</main>
+
+<!-- ================= DATA UPLOAD (administrators) ================= -->
+<main class="page" id="tab-upload" hidden>
+  <div class="head"><div><h1>Data upload</h1><p>Import an Access file into the database with the verified importer, phase by phase. Only the database administrators see this tab. Each phase is previewed first and written only after you approve it.</p></div>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="f" style="min-width:260px">Database<select id="upTarget"></select></label><button class="btn" id="upRefresh">Refresh</button></div></div>
+  <div class="kpis" id="upStatus"></div>
+  <div class="card">
+    <div class="toolbar" style="margin:0 0 6px"><h2 style="margin:0">Mode</h2>
+      <div class="seg" role="group" aria-label="Mode" id="upModes">
+        <button type="button" data-mode="REVIEW">Review (read-only)</button><button type="button" data-mode="IMPORT">Import</button><button type="button" data-mode="RETRY">Retry</button></div></div>
+    <p class="hint" id="upModeHint" style="margin:0"></p>
+  </div>
+  <div class="grid g2" style="margin-top:16px;align-items:start">
+    <div class="card">
+      <h2>1. Access file</h2>
+      <p class="hint">Upload the Access database (<code>.accdb</code> / <code>.mdb</code>). It is read from a hash-verified temporary copy and never changed. The same file always gives the same batch, so uploading it again is safe.</p>
+      <div class="upload" id="upDrop">
+        <input type="file" id="upFile" accept=".accdb,.mdb">
+        <button class="btn primary" id="upSend" type="button">Upload and read</button>
+        <div class="bar2" id="upProg" hidden><i></i></div>
+      </div>
+      <div style="margin-top:12px"><label class="f">…or continue a batch already in this database<select id="upBatchSel"><option value="">Choose a batch</option></select></label></div>
+      <div id="upFileInfo" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2 id="upStepTitle">2. Phases</h2>
+      <div id="upMain"><div class="empty">Upload an Access file or choose a batch.</div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px" id="upPlanCard" hidden></div>
+  <div class="card" style="margin-top:16px">
+    <div class="toolbar" style="margin:0"><h2 style="margin:0">Importer log</h2><span class="fine" id="upJobState"></span></div>
+    <pre class="console" id="upLog">Nothing running.</pre>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Holds and rejects</h2>
+    <p class="hint">Rows the importer did not load, across all batches in this database, grouped by reason. Click a row to see the Access records.</p>
+    <div class="tbl-wrap" id="upIssues"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Batches in this database</h2>
+    <p class="hint">Each Access file imported so far, with the phases approved and who approved them.</p>
+    <div class="tbl-wrap" id="upBatches"></div>
+  </div>
+</main>
+
 <!-- ================= DRAWER (issue detail / submission detail) ================= -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle">
@@ -604,7 +763,8 @@ a{color:var(--accent-ink)}
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>/*__LEAFLET_JS__*/</script>
+<script>const MAPCFG = /*__MAP_CFG__*/null;</script>
 <script>/*__XLSX_LIB__*/</script>
 <script>
 (function(){
@@ -674,10 +834,11 @@ async function boot(){
   $("loginScreen").hidden = true; $("appBar").hidden = false; $("appFoot").hidden = false;
   $("userName").textContent = ME.login || ME.user; $("avatar").textContent = (ME.user || "?").slice(0,2).toUpperCase();
   document.querySelector('[data-tab="review"]').hidden = !ME.can_review;
+  document.querySelector('[data-tab="upload"]').hidden = !ME.can_admin;
   setPending(ME.pending);
   if (!$("enBy").value) $("enBy").value = getName();
-  const want = (location.hash.match(/^#(explore|quality|entry|ask|review)/) || [])[1] || "explore";
-  showTab(want === "review" && !ME.can_review ? "explore" : want);
+  const want = (location.hash.match(/^#(explore|quality|entry|ask|review|guide|upload)/) || [])[1] || "explore";
+  showTab((want === "review" && !ME.can_review) || (want === "upload" && !ME.can_admin) ? "explore" : want);
 }
 function setPending(n){ const b = $("pendBadge"); b.hidden = !n; b.textContent = n || ""; }
 
@@ -688,7 +849,7 @@ function showTab(name){
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false"));
   document.querySelectorAll("main.page").forEach(m => m.hidden = m.id !== "tab-" + name);
   try { if (!location.hash.startsWith("#" + name)) history.replaceState(null, "", "#" + name + (name === "explore" && EX.cur ? "/" + EX.cur.key : "")); } catch(e){}
-  if (!loaded[name]){ loaded[name] = true; ({explore:exInit, quality:qaInit, entry:enInit, ask:askInit, review:rvInit})[name](); }
+  if (!loaded[name]){ loaded[name] = true; ({explore:exInit, quality:qaInit, entry:enInit, ask:askInit, review:rvInit, guide:gdInit, upload:upInit})[name](); }
 }
 
 /* =====================================================================
@@ -732,9 +893,9 @@ async function exSelect(i, refresh){
   document.querySelectorAll(".ds").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i ? "true" : "false"));
   $("exTitle").textContent = m.title; $("exDesc").textContent = m.description || "";
   if (m.unavailable){ $("exView").textContent = m.view; $("exNotes").hidden = false; $("exNotes").textContent = "Not available: " + m.unavailable;
-    $("exGrid").querySelector("thead").innerHTML = ""; $("exGrid").querySelector("tbody").innerHTML = ""; $("exQuick").innerHTML = ""; $("exStats").innerHTML = ""; $("exChart").innerHTML = ""; $("exCount").textContent = ""; $("exHelp").hidden = true; return; }
+    $("exGrid").querySelector("thead").innerHTML = ""; $("exGrid").querySelector("tbody").innerHTML = ""; $("exQuick").innerHTML = ""; $("exStats").innerHTML = ""; $("exChart").innerHTML = ""; exMapShow(false); $("exCount").textContent = ""; $("exHelp").hidden = true; return; }
   if (!m.loaded || refresh){
-    $("exGrid").querySelector("thead").innerHTML = ""; $("exStats").innerHTML = ""; $("exChart").innerHTML = ""; $("exQuick").innerHTML = "";
+    $("exGrid").querySelector("thead").innerHTML = ""; $("exStats").innerHTML = ""; $("exChart").innerHTML = ""; exMapShow(false); $("exQuick").innerHTML = "";
     $("exGrid").querySelector("tbody").innerHTML = `<tr><td class="loading"><span class="spinner"></span> Loading ${esc(m.title)}…</td></tr>`;
     try { EX.ds[i] = decode(await api(`api/dataset/${encodeURIComponent(m.key)}${refresh?"?refresh=1":""}`)); }
     catch(e){ if (e.message !== "401") $("exGrid").querySelector("tbody").innerHTML = `<tr><td class="empty">${esc(e.message)}</td></tr>`; return; }
@@ -796,7 +957,7 @@ function exApply(){
     if (sp) out.push(i);
   }
   if (EX.sortCol !== null){ const c = d.cols[EX.sortCol]; out.sort((a,b) => { const x = c.values[a], y = c.values[b]; if (x === null) return 1; if (y === null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * EX.sortDir; }); }
-  EX.filtered = out; EX.base = base; EX.page = 0; exStats(); exChart(); exHelp(); exBody(); exMapUpdate();
+  EX.filtered = out; EX.base = base; EX.page = 0; exStats(); exChart(); exHelp(); exBody();
 }
 function exSum(name){ const c = EX.cur.byName[name] !== undefined ? EX.cur.cols[EX.cur.byName[name]] : null; if (!c) return null; let s = 0; for (const i of EX.filtered){ const v = c.values[i]; if (typeof v === "number") s += v; } return s; }
 function exDistinct(name){ const c = EX.cur.byName[name] !== undefined ? EX.cur.cols[EX.cur.byName[name]] : null; if (!c) return null; const s = new Set(); for (const i of EX.filtered){ if (c.values[i] !== null) s.add(c.values[i]); } return s.size; }
@@ -835,6 +996,11 @@ const CHARTS = {
     {id:"fish", label:"Fish counted", agg:"sum", col:"total_catch", help:"the <b>total fish counted</b> at those events."},
     {id:"yards", label:"Yards of net set", agg:"sum", col:"total_yardage", help:"the <b>total length of net set</b> at those events."},
     {id:"temp", label:"Average water temperature (°C)", agg:"avg", col:"water_temp_c", dec:1, help:"the <b>average water temperature</b> recorded at those events."},
+    {id:"cpue", label:"Catch per 100 yards of net (all species)", agg:"rate", num:"total_catch", den:"total_yardage", key:"harvest_event_id", keyLabel:"events", scale:100, dec:1,
+     help:"<b>catch per unit effort</b> for all species together: fish counted ÷ yards of net × 100, over the events (events with no yardage recorded are left out of the effort)."},
+    {id:"kg", label:"Weight recorded (kg)", agg:"sum", col:"total_weight_kg", help:"the <b>total kg</b> from Weight Data at those events."},
+    {id:"do", label:"Average dissolved oxygen", agg:"avg", col:"dissolved_oxygen", dec:1, help:"the <b>average dissolved oxygen</b> recorded at those events (see dissolved_oxygen_unit)."},
+    {id:"secchi", label:"Average Secchi depth (cm)", agg:"avg", col:"secchi_cm", dec:0, help:"the <b>average Secchi depth</b> (water clarity) at those events."},
   ],
   weights: [
     {id:"total", label:"Total weight (kg)", agg:"sum", col:"total_kg", help:"the <b>total kg</b> of bighead + silver + grass + hybrid + unsorted carp."},
@@ -865,291 +1031,447 @@ const CHARTS = {
 const GROUPS = [
   {id:"year", label:"Year", cols:["year","recapture_year"], order:"key"},
   {id:"month", label:"Month", cols:["month"], order:"key"},
-  {id:"reach", label:"Reach", cols:["reach","recapture_reach"], order:"value", top:20},
+  {id:"reach", label:"Reach", cols:["reach","recapture_reach"], order:"key", top:30},
   {id:"species", label:"Species", cols:["species_code"], order:"value", top:15},
 ];
 const MONTHS = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+/* ---- colour: one system for every chart (validated for colour-blind separation, light + dark) ----
+   Categorical slots follow the ENTITY (a species keeps its colour whatever the filters).
+   Sequential = one hue (blue), light -> dark, for heatmaps and the map. Orange stays the primary series colour. */
+const CAT_LIGHT = ["#FF5F05","#1D58A7","#D99A00","#008C9E","#8A4A1C","#009FD4","#A3386F"];
+const CAT_DARK  = ["#F2600F","#4A86D8","#C8920A","#14A3B5","#B8703F","#2E9FD0","#C9579A"];
+const SEQ_LIGHT = ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#2370cd","#1757ac","#0e3d7e"];
+const SEQ_DARK  = ["#152a45","#173a66","#1b5394","#2370cd","#4f97ea","#84b9f3","#b6d5f8"];
+const SEP = "\u0001";
+function isDark(){ const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+function otherColor(){ return isDark() ? "#6E7480" : "#9C9A9D"; }
+function slotColor(slot){ return slot === null || slot === undefined ? otherColor() : (isDark() ? CAT_DARK : CAT_LIGHT)[slot]; }
+function hex2rgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function ramp(stops, t){
+  t = Math.max(0, Math.min(1, t || 0)); const x = t * (stops.length - 1), i = Math.min(Math.floor(x), stops.length - 2), f = x - i;
+  const a = hex2rgb(stops[i]), b = hex2rgb(stops[i+1]); return `rgb(${a.map((v,k) => Math.round(v + (b[k]-v)*f)).join(",")})`;
+}
+// onMap: the basemap is always light, so dots use the light ramp from a visible floor
+function seqColor(t, onMap){ return onMap ? ramp(SEQ_LIGHT.slice(2), t) : ramp(isDark() ? SEQ_DARK : SEQ_LIGHT, t); }
+function lightInk(t){ return isDark() ? t < .55 : t > .55; }   // true = the cell is dark, so its label is white (else Illini Blue)
+// species -> fixed colour slot, ranked once on the WHOLE dataset (not the filtered rows), so filters never repaint
+function speciesSlots(){
+  const d = EX.cur; if (d._spSlots) return d._spSlots;
+  const sp = colOf(d, ["species_code"]), cc = colOf(d, ["catch_count","fish_count"]), tot = new Map();
+  if (sp) for (let i = 0; i < d.rows; i++){ const k = sp.values[i]; if (k === null || k === "") continue; tot.set(k, (tot.get(k)||0) + (cc && typeof cc.values[i] === "number" ? cc.values[i] : 1)); }
+  d._spSlots = new Map([...tot.entries()].sort((a,b) => b[1]-a[1]).slice(0, CAT_LIGHT.length).map(([k], j) => [k, j]));
+  return d._spSlots;
+}
+function speciesNames(){
+  const d = EX.cur; if (d._spNames) return d._spNames;
+  const sp = colOf(d, ["species_code"]), nm = colOf(d, ["species_name"]), m = new Map();
+  if (sp && nm) for (let i = 0; i < d.rows; i++) if (sp.values[i] !== null && nm.values[i] && !m.has(sp.values[i])) m.set(sp.values[i], nm.values[i]);
+  return d._spNames = m;
+}
+function natCmp(a, b){ return (typeof a === "number" && typeof b === "number") ? a - b : String(a).localeCompare(String(b), undefined, {numeric:true}); }
+
+/* ---- dimensions: what a value is grouped by ---- */
+// Plausible coordinates for IRBS work (Illinois + margin). Anything else (0,0, a lost minus sign, blanks) is left off the map.
+const BBOX = {s:36.9, n:42.6, w:-91.7, e:-87.0};
+function locKey(lat, lon){
+  if (lat === null || lon === null || lat === "" || lon === "") return null;
+  lat = +lat; lon = +lon;
+  if (!isFinite(lat) || !isFinite(lon) || lat < BBOX.s || lat > BBOX.n || lon < BBOX.w || lon > BBOX.e) return null;
+  return lat.toFixed(3) + "," + lon.toFixed(3);   // ~100 m: repeat visits to one site share a dot
+}
+function dimFor(id){
+  const d = EX.cur;
+  if (id === "loc"){
+    const la = colOf(d, ["latitude"]), lo = colOf(d, ["longitude"]); if (!la || !lo) return null;
+    return {id, label:"Location", get:i => locKey(la.values[i], lo.values[i])};
+  }
+  const g = GROUPS.find(x => x.id === id), c = g && colOf(d, g.cols); if (!c) return null;
+  return {id, label:g.label, get:i => c.values[i]};
+}
+function dimLabel(id, k){
+  if (id === "month") return MONTHS[k] || String(k);
+  if (id === "reach") return "Reach " + k;
+  return String(k);
+}
+
 function chartOpts(){ const d = EX.cur; return (CHARTS[d.key] || [{id:"rows", label:"Rows", agg:"count", help:"the number of rows."}])
   .filter(o => (!o.col || d.byName[o.col] !== undefined) && (!o.num || (d.byName[o.num] !== undefined && d.byName[o.den] !== undefined))); }
 function chartGroups(){ return GROUPS.filter(g => colOf(EX.cur, g.cols)); }
-function chartState(){ const st = EX.state[EX.cur.key]; const opts = chartOpts(), groups = chartGroups();
+const WEIGHT_SERIES = [["silver_kg","Silver carp",0],["bighead_kg","Bighead carp",1],["grass_kg","Grass carp",2],["hybrid_kg","Hybrid carp",3],["unsorted_kg","Unsorted",null]];
+function compSeries(opt){
+  const d = EX.cur;
+  if (d.key === "weights") return opt.id === "total" && WEIGHT_SERIES.some(w => d.byName[w[0]] !== undefined) ? "weights" : null;
+  return d.byName.species_code !== undefined && ["sum","count","rate"].includes(opt.agg) ? "species" : null;
+}
+function chartViews(opt){
+  const d = EX.cur; if (!opt || opt.agg === "trend" || opt.agg === "hist") return [];
+  const v = [{id:"bars", label:"Bars"}], hasYear = !!colOf(d, ["year","recapture_year"]);
+  if (hasYear && chartGroups().some(g => g.id !== "year")) v.push({id:"heat", label:"Heatmap"});
+  if (hasYear && compSeries(opt)) v.push({id:"comp", label:"Composition"});
+  if (d.byName.latitude !== undefined && d.byName.longitude !== undefined) v.push({id:"map", label:"Map over time"});
+  return v;
+}
+function chartState(){
+  const st = EX.state[EX.cur.key], opts = chartOpts(), groups = chartGroups();
   if (!st.chart || !opts.find(o => o.id === st.chart)) st.chart = opts[0] && opts[0].id;
-  if (!st.by || !groups.find(g => g.id === st.by)) st.by = groups[0] && groups[0].id;
-  return {opt: opts.find(o => o.id === st.chart), grp: groups.find(g => g.id === st.by), opts, groups}; }
-function aggregate(opt, grp){
-  const d = EX.cur, gc = colOf(d, grp.cols), col = n => d.cols[d.byName[n]];
-  const res = new Map(); const get = k => { if (!res.has(k)) res.set(k, {n:0, s:0, set:new Set(), num:0, den:0, dkeys:new Set()}); return res.get(k); };
+  const opt = opts.find(o => o.id === st.chart), views = chartViews(opt);
+  if (!st.view || !views.find(v => v.id === st.view)) st.view = views.length ? "bars" : null;
+  const rowGroups = st.view === "heat" ? groups.filter(g => g.id !== "year") : groups;
+  if (!st.by || !rowGroups.find(g => g.id === st.by)) st.by = (st.view === "heat" ? (rowGroups.find(g => g.id === "reach") || rowGroups[0]) : groups[0] || {}).id;
+  return {opt, grp: rowGroups.find(g => g.id === st.by), opts, groups: rowGroups, view: st.view, views};
+}
+
+/* ---- aggregation over any set of dimensions ----
+   agg: sum | count | distinct | avg | rate (sum(num) / sum(den over distinct key) x scale).
+   For a rate, effort is pooled over every dimension EXCEPT species, from the rows before the species filter,
+   so a species is always divided by all the nets fished (including those where it wasn't caught),
+   and cells where nets were fished but nothing was caught come out as 0, not blank. */
+function aggregate(opt, dims){
+  const d = EX.cur, col = n => d.cols[d.byName[n]];
+  const partsOf = (i, ds) => { const p = []; for (const x of ds){ const v = x.get(i); if (v === null || v === undefined || v === "") return null; p.push(v); } return p; };
+  const res = new Map(), get = p => { const k = p.join(SEP); let r = res.get(k); if (!r){ r = {parts:p, n:0, s:0, set:new Set(), num:0}; res.set(k, r); } return r; };
+  const out = new Map();
   if (opt.agg === "rate"){
     const num = col(opt.num), den = col(opt.den), key = col(opt.key);
-    for (const i of EX.filtered){ const k = gc.values[i]; if (k === null) continue; const v = num.values[i]; if (typeof v === "number") get(k).num += v; }
-    if (grp.id === "species"){
-      // every species is divided by the same effort: all nets in the current filters
-      const seen = new Set(); let tot = 0;
-      for (const i of (EX.base || EX.filtered)){ const id = key.values[i], v = den.values[i]; if (typeof v === "number" && v > 0 && !seen.has(id)){ seen.add(id); tot += v; } }
-      for (const r of res.values()){ r.den = tot; r.dkeys = seen; }
-    } else {
-      for (const i of (EX.base || EX.filtered)){ const k = gc.values[i]; if (k === null) continue; const r = get(k), id = key.values[i], v = den.values[i];
-        if (typeof v === "number" && v > 0 && !r.dkeys.has(id)){ r.dkeys.add(id); r.den += v; } }
+    const spIdx = dims.findIndex(x => x.id === "species"), effDims = dims.filter(x => x.id !== "species"), eff = new Map();
+    for (const i of (EX.base || EX.filtered)){
+      const p = partsOf(i, effDims), v = den.values[i], id = key.values[i]; if (!p || !(typeof v === "number" && v > 0)) continue;
+      const k = p.join(SEP); let e = eff.get(k); if (!e){ e = {parts:p, den:0, ids:new Set()}; eff.set(k, e); }
+      if (!e.ids.has(id)){ e.ids.add(id); e.den += v; }
     }
-    const out = new Map(); for (const [k, r] of res) if (r.den > 0) out.set(k, {v: r.num / r.den * opt.scale, extra: `${fmt(r.num)} fish ÷ ${fmt(Math.round(r.den))} ${opt.den === "yardage" ? "yards" : "hours"} (${fmt(r.dkeys.size)} nets)`});
+    for (const i of EX.filtered){ const p = partsOf(i, dims); if (!p) continue; const v = num.values[i]; get(p).num += typeof v === "number" ? v : 0; }
+    if (spIdx < 0) for (const e of eff.values()) get(e.parts);
+    else { const sps = [...new Set([...res.values()].map(r => r.parts[spIdx]))];
+      for (const e of eff.values()) for (const sp of sps){ const p = [...e.parts]; p.splice(spIdx, 0, sp); get(p); } }
+    for (const [k, r] of res){
+      const e = eff.get((spIdx < 0 ? r.parts : r.parts.filter((_, j) => j !== spIdx)).join(SEP)); if (!e || e.den <= 0) continue;
+      out.set(k, {v: r.num / e.den * opt.scale, parts:r.parts, n:e.ids.size, extra:`${fmt(r.num)} fish ÷ ${fmt(Math.round(e.den))} ${opt.den === "yardage" ? "yards" : "hours"} (${fmt(e.ids.size)} ${opt.keyLabel || "nets"})`});
+    }
     return out;
   }
   const c = opt.col ? col(opt.col) : null, w = opt.where ? col(opt.where.col) : null;
   for (const i of EX.filtered){
-    const k = gc.values[i]; if (k === null) continue;
     if (w && w.values[i] !== opt.where.eq) continue;
-    const r = get(k), v = c ? c.values[i] : null;
+    const p = partsOf(i, dims); if (!p) continue;
+    const r = get(p), v = c ? c.values[i] : null;
     if (opt.agg === "count") r.n++;
     else if (opt.agg === "distinct"){ if (v !== null) r.set.add(v); }
     else if (typeof v === "number"){ r.s += v; r.n++; }
   }
-  const out = new Map();
   for (const [k, r] of res){
     const v = opt.agg === "count" ? r.n : opt.agg === "distinct" ? r.set.size : opt.agg === "avg" ? (r.n ? r.s / r.n : null) : r.s;
-    if (v !== null) out.set(k, {v, extra: opt.agg === "avg" ? `average of ${fmt(r.n)} values` : ""});
+    if (v !== null) out.set(k, {v, parts:r.parts, n:r.n, extra: opt.agg === "avg" ? `average of ${fmt(r.n)} values` : ""});
   }
   return out;
 }
 function niceVal(v, dec){ return dec !== undefined ? Number(v).toLocaleString(undefined, {minimumFractionDigits:dec, maximumFractionDigits:dec}) : fmt(Math.round(v*10)/10); }
+// skewed totals/rates read better on a square-root colour scale; averages (e.g. temperature) stay linear between min and max
+// With many values the top end is the 95th percentile, so one tiny-effort outlier can't wash out every other colour.
+function colourScale(opt, vals){
+  const sorted = [...vals].sort((a,b) => a-b), n = sorted.length, min = n ? sorted[0] : 0;
+  const max = n > 20 ? sorted[Math.floor(.95 * (n - 1))] : (n ? sorted[n-1] : 0), capped = n > 20 && sorted[n-1] > max;
+  if (opt.agg === "avg") return {t: v => max > min ? Math.min(1, (v - min) / (max - min)) : .5, lo:min, hi:max, capped, kind:"linear"};
+  return {t: v => max > 0 ? Math.sqrt(Math.min(1, Math.max(v, 0) / max)) : 0, lo:0, hi:max, capped, kind:"square-root"};
+}
+function legendBar(scale, opt, onMap, note){
+  const stops = Array.from({length:7}, (_, j) => seqColor(j/6, onMap)).join(",");
+  return `<div class="leg"><span>${niceVal(scale.lo, opt.dec)}</span><i style="background:linear-gradient(90deg,${stops})"></i><span>${scale.capped ? "≥ " : ""}${niceVal(scale.hi, opt.dec)}</span>${note ? `<span class="fine">${note}</span>` : ""}</div>`;
+}
+function setChartData(name, header, rows){ EX.chartData = {name:`IRBS_${EX.cur.key}_${name}_${stamp()}.csv`, header, rows}; }
+
+/* ---- chart card: controls + the chosen view ---- */
 function exChart(){
   const box = $("exChart");
-  if (!EX.cur || !EX.filtered.length){ box.innerHTML = ""; return; }
-  const {opt, grp, opts, groups} = chartState();
-  if (!opt || !grp){ box.innerHTML = ""; return; }
-  if (opt.agg === "trend" || opt.agg === "hist") {
-    const ctrlHtml = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 4px">
-        <label class="f" style="min-width:260px">Show<select id="chShow">${opts.map(o => `<option value="${o.id}" ${o.id===opt.id?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>
-        <label class="f" style="min-width:140px">By<select id="chBy">${groups.map(g => `<option value="${g.id}" ${g.id===grp.id?"selected":""}>${esc(g.label)}</option>`).join("")}</select></label></div>
-      <div style="font-weight:650;font-size:14px;margin-top:6px">${esc(opt.label)}</div>
-      <div class="fine" style="margin-bottom:8px">For the rows matching your filters · hover for values</div>`;
-    box.innerHTML = ctrlHtml;
-    if (opt.agg === "trend") exTrendChart(opt);
-    else exHistChart(opt);
-    exChartWire();
-    return;
-  }
-  const agg = aggregate(opt, grp);
-  let keys = [...agg.keys()];
-  let note = "";
-  if (grp.order === "key") keys.sort((a,b) => (typeof a === "number" && typeof b === "number") ? a-b : String(a).localeCompare(String(b), undefined, {numeric:true}));
-  else { keys.sort((a,b) => agg.get(b).v - agg.get(a).v); if (keys.length > grp.top){ note = ` · top ${grp.top} of ${keys.length}`; keys = keys.slice(0, grp.top); } }
+  stopMapPlay();
+  EX.chartData = null;
+  if (!EX.cur || !EX.filtered.length){ box.innerHTML = ""; exMapShow(false); return; }
+  const {opt, grp, opts, groups, view, views} = chartState();
+  if (!opt){ box.innerHTML = ""; exMapShow(false); return; }
+  const special = opt.agg === "trend" || opt.agg === "hist", showBy = !special && (view === "bars" || view === "heat") && groups.length;
+  box.innerHTML = `<div class="chctl">
+      <label class="f" style="min-width:250px">Show<select id="chShow">${opts.map(o => `<option value="${o.id}" ${o.id===opt.id?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>
+      ${showBy ? `<label class="f" style="min-width:130px">${view === "heat" ? "Rows" : "By"}<select id="chBy">${groups.map(g => `<option value="${g.id}" ${grp && g.id===grp.id?"selected":""}>${esc(g.label)}</option>`).join("")}</select></label>` : ""}
+      ${views.length > 1 ? `<div class="seg" role="group" aria-label="Chart type">${views.map(v => `<button type="button" data-view="${v.id}" aria-pressed="${v.id===view}">${esc(v.label)}</button>`).join("")}</div>` : ""}
+      <button type="button" class="btn sm" id="chCsv" title="Download the numbers behind this chart">Chart data (CSV)</button>
+    </div><div id="chBody"></div>`;
+  exChartWire();
+  exMapShow(view === "map" && !special);
+  if (opt.agg === "trend") exTrendChart(opt);
+  else if (opt.agg === "hist") exHistChart(opt);
+  else if (view === "heat") exHeat(opt, grp);
+  else if (view === "comp") exComp(opt);
+  else if (view === "map") exMapView(opt);
+  else exBars(opt, grp);
+}
+function chartHead(title, sub){ return `<div class="chtitle">${esc(title)}</div><div class="fine" style="margin-bottom:6px">${sub}</div>`; }
+function exChartWire(){
+  const st = EX.state[EX.cur.key];
+  if ($("chShow")) $("chShow").onchange = e => { st.chart = e.target.value; exChart(); exHelp(); };
+  if ($("chBy")) $("chBy").onchange = e => { st.by = e.target.value; exChart(); exHelp(); };
+  $("exChart").querySelectorAll("[data-view]").forEach(b => b.onclick = () => { st.view = b.dataset.view; exChart(); exHelp(); });
+  if ($("chCsv")) $("chCsv").onclick = () => { if (EX.chartData) csvDownload(EX.chartData.name, EX.chartData.header, EX.chartData.rows); else toast("Nothing to download for this chart.", true); };
+}
+function drill(pairs){ const st = EX.state[EX.cur.key];
+  for (const [id, k] of pairs){ if (id === "year") st.quick.year_from = st.quick.year_to = String(k); else st.quick[id] = String(k); }
+  exQuick(); exApply(); }
+
+// ── Bars ────────────────────────────────────────────────────────────────────
+function exBars(opt, grp){
+  const body = $("chBody"), agg = aggregate(opt, [dimFor(grp.id)]);
+  let rows = [...agg.values()], note = "";
+  if (grp.order === "key") rows.sort((a,b) => natCmp(a.parts[0], b.parts[0]));
+  else rows.sort((a,b) => b.v - a.v);
+  if (grp.top && rows.length > grp.top){ note = ` · top ${grp.top} of ${rows.length}`; rows = (grp.order === "key" ? rows.slice(0, grp.top) : rows.slice(0, grp.top)); }
   const title = `${opt.label}, by ${grp.label.toLowerCase()}`;
-  const controls = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 4px">
-      <label class="f" style="min-width:260px">Show<select id="chShow">${opts.map(o => `<option value="${o.id}" ${o.id===opt.id?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>
-      <label class="f" style="min-width:140px">By<select id="chBy">${groups.map(g => `<option value="${g.id}" ${g.id===grp.id?"selected":""}>${esc(g.label)}</option>`).join("")}</select></label></div>
-    <div style="font-weight:650;font-size:14px;margin-top:6px">${esc(title)}</div>
-    <div class="fine" style="margin-bottom:2px">For the rows matching your filters${note} · hover for values · click a bar to filter to it</div>`;
-  if (!keys.length){ box.innerHTML = controls + `<div class="empty">Nothing to plot for these filters.</div>`; exChartWire(); return; }
-  const vals = keys.map(k => agg.get(k).v), max = Math.max(...vals) || 1;
-  const W = 900, H = 170, pl = 56, pb = 22, step = (W-pl)/keys.length, bw = Math.max(4, Math.min(42, step-6));
+  setChartData(`${opt.id}_by_${grp.id}`, [grp.label, opt.label], rows.map(r => [r.parts[0], +r.v.toFixed(4)]));
+  body.innerHTML = chartHead(title, `For the rows matching your filters${note} · hover for values · click a bar to filter to it`);
+  if (!rows.length){ body.insertAdjacentHTML("beforeend", `<div class="empty">Nothing to plot for these filters.</div>`); return; }
+  const max = Math.max(...rows.map(r => r.v)) || 1;
+  const W = 900, H = 170, pl = 56, pb = 22, step = (W-pl)/rows.length, bw = Math.max(4, Math.min(42, step-6));
   const label = k => grp.id === "month" ? (MONTHS[k] || k) : String(k);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="190" preserveAspectRatio="xMinYMid meet" style="display:block;max-width:100%" role="img" aria-label="${esc(title)}">`;
   [0,.5,1].forEach(f => { const y = (H-pb) - f*(H-pb-10); s += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${niceVal(max*f, opt.dec !== undefined ? Math.min(opt.dec,1) : undefined)}</text>`; });
-  const every = keys.length > 24 ? Math.ceil(keys.length/24) : 1;
-  keys.forEach((k,j) => { const v = agg.get(k).v, h = v/max*(H-pb-10), x = pl + j*step + (step-bw)/2;
+  const every = rows.length > 24 ? Math.ceil(rows.length/24) : 1;
+  rows.forEach((r,j) => { const h = r.v/max*(H-pb-10), x = pl + j*step + (step-bw)/2;
     s += `<g class="barg" data-j="${j}" style="cursor:pointer"><rect x="${pl+j*step}" y="0" width="${step}" height="${H-pb}" fill="transparent"/>
-      <rect class="b" x="${x}" y="${(H-pb)-h}" width="${bw}" height="${Math.max(h,1)}" rx="4" fill="var(--accent)"/>
-      ${j % every === 0 ? `<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(label(k).slice(0,8))}</text>` : ""}</g>`; });
-  box.innerHTML = controls + s + "</svg>";
-  box.querySelectorAll(".barg").forEach(g => { const k = keys[+g.dataset.j], a = agg.get(k);
-    g.onmousemove = e => showTip(e, `${grp.label} ${label(k)}\n${opt.label}: ${niceVal(a.v, opt.dec)}${a.extra ? "\n" + a.extra : ""}`); g.onmouseleave = hideTip;
-    g.onclick = () => { hideTip(); const st = EX.state[EX.cur.key];
-      if (grp.id === "year") st.quick.year_from = st.quick.year_to = String(k); else st.quick[grp.id] = String(k);
-      exQuick(); exApply(); }; });
-  exChartWire();
+      <path class="b" d="${barPath(x, (H-pb)-Math.max(h,1), bw, Math.max(h,1))}" fill="var(--accent)"/>
+      ${j % every === 0 ? `<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(label(r.parts[0]).slice(0,8))}</text>` : ""}</g>`; });
+  body.insertAdjacentHTML("beforeend", s + "</svg>");
+  body.querySelectorAll(".barg").forEach(g => { const r = rows[+g.dataset.j];
+    g.onmousemove = e => showTip(e, `${grp.label} ${label(r.parts[0])}\n${opt.label}: ${niceVal(r.v, opt.dec)}${r.extra ? "\n" + r.extra : ""}`); g.onmouseleave = hideTip;
+    g.onclick = () => { hideTip(); drill([[grp.id, r.parts[0]]]); }; });
 }
-function exChartWire(){
-  if ($("chShow")) $("chShow").onchange = e => { EX.state[EX.cur.key].chart = e.target.value; exChart(); exHelp(); };
-  if ($("chBy")) $("chBy").onchange = e => { EX.state[EX.cur.key].by = e.target.value; exChart(); exHelp(); };
-}
+// bar with 4px rounded data-end, square at the baseline
+function barPath(x, y, w, h){ const r = Math.min(4, w/2, h); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
 
-// ── CPUE trend line chart ────────────────────────────────────────────────────
-function exTrendChart(opt){
-  const box = $("exChart");
-  const d = EX.cur;
-  const yrC = d.cols[d.byName["year"]], spC = d.cols[d.byName["species_code"]],
-        numC = d.cols[d.byName[opt.num]], denC = d.cols[d.byName[opt.den]],
-        keyC = d.cols[d.byName[opt.key]];
-  if (!yrC || !spC || !numC || !denC || !keyC){ box.insertAdjacentHTML("beforeend","<div class='empty'>Missing required columns.</div>"); return; }
-
-  // Accumulate per-species per-year: catch sum, and unique net-effort sum
-  const sp2yr = new Map(); // species → year → {catch, effortNets: Set→yardage Map}
-  for (const i of EX.filtered){
-    const yr = yrC.values[i], sp = spC.values[i], num = numC.values[i], den = denC.values[i], key = keyC.values[i];
-    if (yr == null || sp == null) continue;
-    if (!sp2yr.has(sp)) sp2yr.set(sp, new Map());
-    const yrMap = sp2yr.get(sp);
-    if (!yrMap.has(yr)) yrMap.set(yr, {catch:0, nets: new Map()});
-    const rec = yrMap.get(yr);
-    rec.catch += (num || 0);
-    if (key != null && den != null && !rec.nets.has(key)) rec.nets.set(key, den);
-  }
-  // Rank species by total catch, keep top 7
-  const spTotals = [...sp2yr.entries()].map(([sp, yrMap]) => {
-    let tot = 0; for (const rec of yrMap.values()) tot += rec.catch; return {sp, tot};
-  }).sort((a,b) => b.tot - a.tot).slice(0, 7).map(x => x.sp);
-  if (!spTotals.length){ box.insertAdjacentHTML("beforeend","<div class='empty'>No data to plot.</div>"); return; }
-
-  // Gather all years
-  const allYears = new Set();
-  for (const sp of spTotals) for (const yr of sp2yr.get(sp).keys()) allYears.add(yr);
-  const years = [...allYears].sort((a,b) => a-b);
-
-  // Build CPUE matrix
-  const palette = ["#FF5F05","#1D58A7","#007E8E","#009FD4","#FCB316","#C84113","#5C0E41"];
-  const series = spTotals.map((sp, si) => {
-    const yrMap = sp2yr.get(sp);
-    const pts = years.map(yr => {
-      const rec = yrMap.get(yr);
-      if (!rec) return null;
-      const effort = [...rec.nets.values()].reduce((s,v) => s + (v||0), 0);
-      return effort > 0 ? rec.catch / effort * opt.scale : null;
+// ── Heatmap: rows (reach / month / species) × year ──────────────────────────
+function exHeat(opt, grp){
+  const body = $("chBody"), yd = dimFor("year"), rd = dimFor(grp.id), agg = aggregate(opt, [rd, yd]);
+  const cells = [...agg.values()];
+  const title = `${opt.label}: ${grp.label.toLowerCase()} × year`;
+  body.innerHTML = chartHead(title, `Each square is one ${grp.label.toLowerCase()} in one year · ${isDark() ? "lighter" : "darker"} = higher · grey = no rows · click a square to filter to it`);
+  if (!cells.length){ body.insertAdjacentHTML("beforeend", `<div class="empty">Nothing to plot for these filters.</div>`); return; }
+  const years = [...new Set(cells.map(c => c.parts[1]))].sort(natCmp);
+  const rowTot = new Map(); for (const c of cells) rowTot.set(c.parts[0], (rowTot.get(c.parts[0]) || 0) + c.v);
+  let rows = [...rowTot.keys()], note = "";
+  if (grp.order === "value") rows.sort((a,b) => rowTot.get(b) - rowTot.get(a)); else rows.sort(natCmp);
+  const top = grp.id === "species" ? 12 : (grp.top || 40);
+  if (rows.length > top){ note = `Showing ${top} of ${rows.length} ${grp.label.toLowerCase()} values${grp.order === "value" ? " (largest first)" : ""}.`; rows = rows.slice(0, top); }
+  const byKey = new Map(cells.map(c => [c.parts[0] + SEP + c.parts[1], c]));
+  const scale = colourScale(opt, cells.filter(c => rows.includes(c.parts[0])).map(c => c.v));
+  const names = grp.id === "species" ? speciesNames() : null;
+  const rowLabel = k => dimLabel(grp.id, k) + (names && names.get(k) ? " – " + names.get(k) : "");
+  const W = 900, pl = 150, pt = 4, pb = 22, cw = Math.max(8, (W - pl - 4) / years.length), ch = 24, H = pt + rows.length*ch + pb;
+  const showVals = cw >= 40;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMinYMin meet" style="display:block;max-width:100%" role="img" aria-label="${esc(title)}">`;
+  const every = years.length > 24 ? Math.ceil(years.length/24) : 1;
+  years.forEach((y, j) => { if (j % every === 0) s += `<text x="${pl + j*cw + cw/2}" y="${H-6}" text-anchor="middle">${esc(y)}</text>`; });
+  rows.forEach((rk, ri) => {
+    const y = pt + ri*ch;
+    s += `<text x="${pl-8}" y="${y + ch/2 + 4}" text-anchor="end">${esc(rowLabel(rk).slice(0, 24))}</text>`;
+    years.forEach((yr, j) => {
+      const c = byKey.get(rk + SEP + yr), x = pl + j*cw;
+      if (!c){ s += `<rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="var(--surface-2)" class="hc" data-r="${ri}" data-j="${j}"/>`; return; }
+      const t = scale.t(c.v);
+      s += `<g class="hc" data-r="${ri}" data-j="${j}" style="cursor:pointer"><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="${seqColor(t)}"/>`
+        + (showVals ? `<text x="${x + cw/2}" y="${y + ch/2 + 4}" text-anchor="middle" style="fill:${lightInk(t) ? "#fff" : "#13294B"};font-size:10.5px">${niceVal(c.v, opt.dec !== undefined ? Math.min(opt.dec, 1) : 0)}</text>` : "")
+        + `</g>`;
     });
-    return {sp, pts, color: palette[si % palette.length]};
   });
-
-  // SVG dimensions
-  const W=900, H=200, pl=58, pr=130, pb=28, pt=10;
-  const allVals = series.flatMap(s => s.pts.filter(v => v !== null));
-  const maxV = Math.max(...allVals, 0.001) * 1.08;
-  const xOf = j => pl + j / Math.max(years.length-1, 1) * (W-pl-pr);
-  const yOf = v => pt + (1 - v/maxV) * (H-pt-pb);
-
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="220" preserveAspectRatio="xMinYMid meet" style="display:block;max-width:100%" role="img" aria-label="${esc(opt.label)}">`;
-  // Grid lines
-  [0, 0.5, 1].forEach(f => {
-    const y = pt + (1-f)*(H-pt-pb);
-    svg += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--border)"/>
-      <text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text-2)">${niceVal(maxV*f, opt.dec)}</text>`;
-  });
-  // X axis labels
-  const every = years.length > 16 ? Math.ceil(years.length/16) : 1;
-  years.forEach((yr, j) => {
-    if (j % every === 0) svg += `<text x="${xOf(j)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--text-2)">${yr}</text>`;
-  });
-
-  // Lines + hover dots per series
-  series.forEach(({sp, pts, color}) => {
-    const segs = []; let cur = [];
-    pts.forEach((v, j) => { if (v !== null) cur.push([j,v]); else { if (cur.length>1) segs.push(cur); cur = []; } });
-    if (cur.length) segs.push(cur);
-    segs.forEach(seg => {
-      const d = seg.map(([j,v],i) => `${i?"L":"M"}${xOf(j).toFixed(1)},${yOf(v).toFixed(1)}`).join("");
-      svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    });
-    pts.forEach((v, j) => {
-      if (v === null) return;
-      svg += `<circle class="tpt" cx="${xOf(j).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="4" fill="${color}" stroke="var(--surface)" stroke-width="1.5"
-        data-tip="${esc(sp)} · ${years[j]}\n${opt.label}: ${niceVal(v, opt.dec)}"/>`;
-    });
-    // Legend
-    const li = spTotals.indexOf(sp);
-    svg += `<rect x="${W-pr+10}" y="${pt + li*22}" width="12" height="12" rx="2" fill="${color}"/>
-      <text x="${W-pr+28}" y="${pt + li*22+10}" font-size="12" fill="var(--text)">${esc(sp.length>14?sp.slice(0,13)+"…":sp)}</text>`;
-  });
-  svg += `</svg>`;
-  box.insertAdjacentHTML("beforeend", svg);
-  box.querySelectorAll(".tpt").forEach(el => {
-    el.onmousemove = e => showTip(e, el.dataset.tip);
-    el.onmouseleave = hideTip;
-  });
+  body.insertAdjacentHTML("beforeend", s + "</svg>" + legendBar(scale, opt, false, `${scale.kind} colour scale${note ? " · " + esc(note) : ""}`));
+  setChartData(`${opt.id}_${grp.id}_x_year`, [grp.label, "Year", opt.label], rows.flatMap(rk => years.filter(yr => byKey.has(rk + SEP + yr)).map(yr => [rk, yr, +byKey.get(rk + SEP + yr).v.toFixed(4)])));
+  body.querySelectorAll(".hc").forEach(g => { const rk = rows[+g.dataset.r], yr = years[+g.dataset.j], c = byKey.get(rk + SEP + yr);
+    g.onmousemove = e => showTip(e, `${rowLabel(rk)} · ${yr}\n` + (c ? `${opt.label}: ${niceVal(c.v, opt.dec)}${c.extra ? "\n" + c.extra : ""}` : "No rows for this combination"));
+    g.onmouseleave = hideTip;
+    if (c) g.onclick = () => { hideTip(); drill([[grp.id, rk], ["year", yr]]); }; });
 }
 
-// ── Length-frequency histogram ───────────────────────────────────────────────
-function exHistChart(opt){
-  const box = $("exChart");
-  const d = EX.cur;
-  const lenC = d.cols[d.byName[opt.col]];
-  if (!lenC){ box.insertAdjacentHTML("beforeend","<div class='empty'>No length column found.</div>"); return; }
-  const bs = opt.binsize || 5;
-  const counts = new Map();
-  for (const i of EX.filtered){
-    const v = lenC.values[i];
-    if (v == null || isNaN(v)) continue;
-    const bin = Math.floor(v / bs) * bs;
-    counts.set(bin, (counts.get(bin) || 0) + 1);
-  }
-  if (!counts.size){ box.insertAdjacentHTML("beforeend","<div class='empty'>No length data for these filters.</div>"); return; }
-  const bins = [...counts.keys()].sort((a,b) => a-b);
-  const maxC = Math.max(...counts.values());
-  const W=900, H=180, pl=52, pb=28, pt=8;
-  const bw = (W-pl) / bins.length;
-  const yOf = v => pt + (1 - v/maxC) * (H-pt-pb);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="200" preserveAspectRatio="xMinYMid meet" style="display:block;max-width:100%" role="img" aria-label="${esc(opt.label)}">`;
-  [0, 0.5, 1].forEach(f => {
-    const y = pt + (1-f)*(H-pt-pb);
-    svg += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--border)"/>
-      <text x="${pl-5}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text-2)">${fmt(Math.round(maxC*f))}</text>`;
-  });
-  const every = bins.length > 24 ? Math.ceil(bins.length/24) : 1;
-  bins.forEach((bin, j) => {
-    const c = counts.get(bin), h = c/maxC*(H-pt-pb), x = pl + j*bw;
-    svg += `<g class="hbar" data-tip="${bin}–${bin+bs} mm\nCount: ${fmt(c)}" style="cursor:default">
-      <rect x="${x+0.5}" y="${yOf(c)}" width="${Math.max(bw-1,1)}" height="${Math.max(h,1)}" fill="var(--accent)"/>
-      ${j % every === 0 ? `<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--text-2)">${bin}</text>` : ""}</g>`;
-  });
-  svg += `</svg>`;
-  box.insertAdjacentHTML("beforeend", svg);
-  box.querySelectorAll(".hbar").forEach(el => {
-    el.onmousemove = e => showTip(e, el.dataset.tip);
-    el.onmouseleave = hideTip;
-  });
-}
-
-// ── Sampling site map (Leaflet) ──────────────────────────────────────────────
-let _map = null, _mapLayer = null;
-function exMapUpdate(){
-  const mapDiv = $("exMap");
-  if (!mapDiv) return;
-  const show = EX.cur && EX.cur.key === "site_event";
-  mapDiv.style.display = show ? "" : "none";
-  if (!show) return;
-  const d = EX.cur;
-  const latC = d.cols[d.byName["latitude"]], lonC = d.cols[d.byName["longitude"]],
-        siteC = d.cols[d.byName["site_code"]], catchC = d.cols[d.byName["total_catch"]];
-  if (!latC || !lonC){ return; }
-
-  // Init map once
-  if (!_map){
-    _map = L.map(mapDiv, {scrollWheelZoom: false});
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {attribution:'© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:18}).addTo(_map);
+// ── Composition: stacked columns by year (species, or carp groups for Weights) ──
+function exComp(opt){
+  const body = $("chBody"), st = EX.state[EX.cur.key], mode = st.compMode || "share", yd = dimFor("year"), kind = compSeries(opt);
+  let series = [];   // {name, color, byYear:Map}
+  if (kind === "weights"){
+    for (const [c, name, slot] of WEIGHT_SERIES){ if (EX.cur.byName[c] === undefined) continue;
+      const a = aggregate({agg:"sum", col:c}, [yd]); series.push({key:c, name, color:slotColor(slot), byYear:new Map([...a.values()].map(r => [r.parts[0], r.v]))}); }
   } else {
-    _map.invalidateSize();
+    const a = aggregate(opt, [dimFor("species"), yd]), slots = speciesSlots(), names = speciesNames(), m = new Map();
+    for (const r of a.values()){ const sp = r.parts[0], slot = slots.has(sp) ? slots.get(sp) : null, key = slot === null ? "__other" : sp;
+      if (!m.has(key)) m.set(key, {key, name: key === "__other" ? "Other species" : sp + (names.get(sp) ? " – " + names.get(sp) : ""), slot, color:slotColor(slot), byYear:new Map()});
+      const s = m.get(key); s.byYear.set(r.parts[1], (s.byYear.get(r.parts[1]) || 0) + r.v); }
+    series = [...m.values()].sort((a,b) => (a.slot === null) - (b.slot === null) || a.slot - b.slot);
   }
-  if (_mapLayer){ _mapLayer.remove(); _mapLayer = null; }
-
-  // Aggregate by site
-  const sites = new Map();
-  for (const i of EX.filtered){
-    const lat = latC.values[i], lon = lonC.values[i], site = siteC ? siteC.values[i] : `${lat},${lon}`, c = catchC ? (catchC.values[i]||0) : 0;
-    if (lat == null || lon == null || isNaN(lat) || isNaN(lon)) continue;
-    if (!sites.has(site)) sites.set(site, {lat, lon, catch:0, n:0});
-    const rec = sites.get(site); rec.catch += c; rec.n++;
-  }
-  if (!sites.size) return;
-  const catches = [...sites.values()].map(s => s.catch);
-  const maxC = Math.max(...catches) || 1;
-  const markers = [];
-  sites.forEach((rec, site) => {
-    const frac = rec.catch / maxC;
-    // blend Illini Blue (#13294B) → Illini Orange (#FF5F05)
-    const r = Math.round(0x13 + frac*(0xFF-0x13));
-    const g = Math.round(0x29 + frac*(0x5F-0x29));
-    const b = Math.round(0x4B + frac*(0x05-0x4B));
-    const color = `rgb(${r},${g},${b})`;
-    const m = L.circleMarker([rec.lat, rec.lon], {radius: 6+frac*10, color:"#fff", weight:1, fillColor:color, fillOpacity:0.85});
-    m.bindTooltip(`<b>${site||"Site"}</b><br>${rec.n} event${rec.n!==1?"s":""} · ${fmt(rec.catch)} fish`, {sticky:true});
-    markers.push(m);
+  series = series.filter(s => [...s.byYear.values()].some(v => v > 0));
+  const years = [...new Set(series.flatMap(s => [...s.byYear.keys()]))].sort(natCmp);
+  const tot = new Map(years.map(y => [y, series.reduce((a, s) => a + (s.byYear.get(y) || 0), 0)]));
+  const title = kind === "weights" ? "Weight by carp group, by year" : `${opt.label}: species composition by year`;
+  body.innerHTML = chartHead(title, `${mode === "share" ? "Each column adds up to 100%" : "Stacked totals"} · colours stay with the species whatever the filters · click a segment to filter to it`)
+    + `<div class="seg" role="group" aria-label="Composition scale" style="margin-bottom:8px"><button type="button" data-cm="share" aria-pressed="${mode==="share"}">Share (%)</button><button type="button" data-cm="total" aria-pressed="${mode==="total"}">Totals</button></div>`;
+  body.querySelectorAll("[data-cm]").forEach(b => b.onclick = () => { st.compMode = b.dataset.cm; exChart(); });
+  if (!years.length){ body.insertAdjacentHTML("beforeend", `<div class="empty">Nothing to plot for these filters.</div>`); return; }
+  const unit = kind === "weights" ? "kg" : opt.label;
+  setChartData(`composition_${mode}`, ["Year", "Series", unit, "Share of year (%)"],
+    years.flatMap(y => series.map(s => [y, s.name, +(s.byYear.get(y) || 0).toFixed(4), tot.get(y) ? +((s.byYear.get(y) || 0) / tot.get(y) * 100).toFixed(2) : 0])));
+  const max = mode === "share" ? 1 : Math.max(...tot.values()) || 1;
+  const W = 900, H = 210, pl = 56, pb = 22, pt = 6, step = (W-pl)/years.length, bw = Math.max(6, Math.min(48, step-8)), ph = H-pb-pt;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="230" preserveAspectRatio="xMinYMid meet" style="display:block;max-width:100%" role="img" aria-label="${esc(title)}">`;
+  [0,.5,1].forEach(f => { const y = pt + (1-f)*ph; s += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${mode === "share" ? Math.round(f*100) + "%" : niceVal(max*f, kind === "weights" ? 0 : opt.dec !== undefined ? Math.min(opt.dec,1) : undefined)}</text>`; });
+  const every = years.length > 24 ? Math.ceil(years.length/24) : 1;
+  years.forEach((y, j) => {
+    const x = pl + j*step + (step-bw)/2, T = tot.get(y) || 1; let acc = 0;
+    series.forEach((se, k) => { const v = se.byYear.get(y) || 0; if (v <= 0) return;
+      const frac = mode === "share" ? v / T : v / max, h = frac*ph, y0 = pt + ph - acc - h; acc += h;
+      s += `<rect class="cs" data-j="${j}" data-k="${k}" x="${x}" y="${y0 + 1}" width="${bw}" height="${Math.max(h - 2, .5)}" rx="2" fill="${se.color}" style="cursor:pointer"/>`; });
+    if (j % every === 0) s += `<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(y)}</text>`;
   });
-  _mapLayer = L.layerGroup(markers).addTo(_map);
-  const lats = [...sites.values()].map(s=>s.lat), lons = [...sites.values()].map(s=>s.lon);
-  _map.fitBounds([[Math.min(...lats),Math.min(...lons)],[Math.max(...lats),Math.max(...lons)]], {padding:[24,24]});
+  s += "</svg>";
+  const legend = `<div class="legend">${series.map(se => `<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`).join("")}</div>`;
+  body.insertAdjacentHTML("beforeend", legend + s);
+  body.querySelectorAll(".cs").forEach(r => { const y = years[+r.dataset.j], se = series[+r.dataset.k], v = se.byYear.get(y) || 0, T = tot.get(y) || 1;
+    r.onmousemove = e => showTip(e, `${se.name} · ${y}\n${niceVal(v, kind === "weights" ? 1 : opt.dec)} ${kind === "weights" ? "kg" : ""} (${(v/T*100).toFixed(1)}% of the year)`);
+    r.onmouseleave = hideTip;
+    r.onclick = () => { hideTip(); if (kind !== "weights" && se.key !== "__other") drill([["species", se.key], ["year", y]]); else drill([["year", y]]); }; });
 }
+
+// ── CPUE trend: one line per species ────────────────────────────────────────
+function exTrendChart(opt){
+  const body = $("chBody");
+  const a = aggregate({...opt, agg:"rate"}, [dimFor("species"), dimFor("year")]);   // effort shared across species, per year
+  const slots = speciesSlots(), tot = new Map();
+  for (const r of a.values()) tot.set(r.parts[0], (tot.get(r.parts[0]) || 0) + r.v);
+  // the 7 species with a fixed colour, if present; otherwise the biggest
+  let sps = [...tot.keys()].filter(sp => slots.has(sp)).sort((x,y) => slots.get(x) - slots.get(y));
+  if (!sps.length) sps = [...tot.keys()].sort((x,y) => tot.get(y) - tot.get(x)).slice(0, 7);
+  body.innerHTML = chartHead(opt.label, "One line per species · effort is all nets fished that year, so species are comparable · hover for values");
+  if (!sps.length){ body.insertAdjacentHTML("beforeend", "<div class='empty'>No data to plot.</div>"); return; }
+  const years = [...new Set([...a.values()].map(r => r.parts[1]))].sort(natCmp);
+  const val = (sp, y) => { const r = a.get(sp + SEP + y); return r ? r.v : null; };
+  const series = sps.map(sp => ({sp, color: slotColor(slots.has(sp) ? slots.get(sp) : null), pts: years.map(y => val(sp, y))}));
+  setChartData("cpue_trend", ["Species", "Year", opt.label], series.flatMap(se => years.map((y, j) => [se.sp, y, se.pts[j] === null ? "" : +se.pts[j].toFixed(4)])));
+  const W = 900, H = 210, pl = 58, pr = 130, pb = 28, pt = 10;
+  const maxV = Math.max(...series.flatMap(s => s.pts.filter(v => v !== null)), 0.001) * 1.08;
+  const xOf = j => pl + (years.length > 1 ? j / (years.length-1) : .5) * (W-pl-pr), yOf = v => pt + (1 - v/maxV) * (H-pt-pb);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="230" preserveAspectRatio="xMinYMid meet" style="display:block;max-width:100%" role="img" aria-label="${esc(opt.label)}">`;
+  [0, .5, 1].forEach(f => { const y = pt + (1-f)*(H-pt-pb); svg += `<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${niceVal(maxV*f, opt.dec)}</text>`; });
+  const every = years.length > 16 ? Math.ceil(years.length/16) : 1;
+  years.forEach((yr, j) => { if (j % every === 0) svg += `<text x="${xOf(j)}" y="${H-6}" text-anchor="middle">${esc(yr)}</text>`; });
+  series.forEach(({sp, pts, color}, li) => {
+    const segs = []; let cur = [];
+    pts.forEach((v, j) => { if (v !== null) cur.push([j,v]); else { if (cur.length > 1) segs.push(cur); cur = []; } });
+    if (cur.length > 1) segs.push(cur);
+    segs.forEach(seg => { svg += `<path d="${seg.map(([j,v],i) => `${i?"L":"M"}${xOf(j).toFixed(1)},${yOf(v).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; });
+    pts.forEach((v, j) => { if (v === null) return;
+      svg += `<circle class="tpt" cx="${xOf(j).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="4" fill="${color}" stroke="var(--surface)" stroke-width="2" data-tip="${esc(sp)} · ${esc(years[j])}\n${esc(opt.label)}: ${niceVal(v, opt.dec)}\n${esc(a.get(sp + SEP + years[j]).extra)}"/>`; });
+    svg += `<rect x="${W-pr+10}" y="${pt + li*22}" width="12" height="12" rx="2" fill="${color}"/><text x="${W-pr+28}" y="${pt + li*22+10}" style="font-size:12px;fill:var(--text)">${esc(sp.length>14?sp.slice(0,13)+"…":sp)}</text>`;
+  });
+  body.insertAdjacentHTML("beforeend", svg + "</svg>");
+  body.querySelectorAll(".tpt").forEach(el => { el.onmousemove = e => showTip(e, el.dataset.tip); el.onmouseleave = hideTip; });
+}
+
+// ── Length-frequency histogram ──────────────────────────────────────────────
+function exHistChart(opt){
+  const body = $("chBody"), d = EX.cur, lenC = d.cols[d.byName[opt.col]], spC = colOf(d, ["species_code"]);
+  if (!lenC){ body.innerHTML = "<div class='empty'>No length column found.</div>"; return; }
+  // lengths of different species don't belong in one histogram: without a species filter, use the most-measured one
+  let rowsIdx = EX.filtered, note = "";
+  if (spC){
+    const n = new Map(); for (const i of EX.filtered){ const sp = spC.values[i]; if (sp !== null && lenC.values[i] != null) n.set(sp, (n.get(sp)||0) + 1); }
+    if (n.size > 1){ const sp = [...n.entries()].sort((a,b) => b[1]-a[1])[0][0]; rowsIdx = EX.filtered.filter(i => spC.values[i] === sp);
+      note = ` · showing <b>${esc(sp)}</b>, the most-measured species here. Pick a species in the filters to change it.`; }
+  }
+  const bs = opt.binsize || 5, counts = new Map();
+  for (const i of rowsIdx){ const v = lenC.values[i]; if (v == null || isNaN(v)) continue; const bin = Math.floor(v / bs) * bs; counts.set(bin, (counts.get(bin) || 0) + 1); }
+  body.innerHTML = chartHead(opt.label, `For the rows matching your filters${note} · hover for values`);
+  if (!counts.size){ body.insertAdjacentHTML("beforeend", "<div class='empty'>No length data for these filters.</div>"); return; }
+  const lo = Math.min(...counts.keys()), hi = Math.max(...counts.keys()), bins = []; for (let b = lo; b <= hi; b += bs) bins.push(b);   // keep empty bins so gaps show
+  setChartData("length_frequency", ["Length from (mm)", "Length to (mm)", "Fish"], bins.map(b => [b, b+bs, counts.get(b) || 0]));
+  const maxC = Math.max(...counts.values()), W = 900, H = 180, pl = 52, pb = 28, pt = 8, bw = (W-pl) / bins.length, yOf = v => pt + (1 - v/maxC) * (H-pt-pb);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="200" preserveAspectRatio="xMinYMid meet" style="display:block;max-width:100%" role="img" aria-label="${esc(opt.label)}">`;
+  [0, .5, 1].forEach(f => { const y = pt + (1-f)*(H-pt-pb); svg += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-5}" y="${y+4}" text-anchor="end">${fmt(Math.round(maxC*f))}</text>`; });
+  const every = bins.length > 24 ? Math.ceil(bins.length/24) : 1;
+  bins.forEach((bin, j) => { const c = counts.get(bin) || 0, h = c/maxC*(H-pt-pb), x = pl + j*bw;
+    svg += `<g class="hbar" data-tip="${bin}–${bin+bs} mm\nFish: ${fmt(c)}"><rect x="${x}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent"/>${c ? `<rect x="${x+1}" y="${yOf(c)}" width="${Math.max(bw-2,1)}" height="${Math.max(h,1)}" fill="var(--accent)"/>` : ""}
+      ${j % every === 0 ? `<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" style="font-size:10px">${bin}</text>` : ""}</g>`; });
+  body.insertAdjacentHTML("beforeend", svg + "</svg>");
+  body.querySelectorAll(".hbar").forEach(el => { el.onmousemove = e => showTip(e, el.dataset.tip); el.onmouseleave = hideTip; });
+}
+
+// ── Map over time (Leaflet, served by the app; basemap from IRBS_MAP_TILES) ──
+let _map = null, _mapLayer = null, _mapLegend = null, _mapYearCtl = null, _mapFitKey = "", _mapTimer = null;
+function exMapShow(on){ const m = $("exMap"); if (m){ m.hidden = !on; if (on && _map) setTimeout(() => _map.invalidateSize(), 0); } }
+function stopMapPlay(){ if (_mapTimer){ clearInterval(_mapTimer); _mapTimer = null; } }
+function ensureMap(){
+  if (_map) return _map;
+  const cfg = (typeof MAPCFG !== "undefined" && MAPCFG) || {layers:[]};
+  _map = L.map($("exMap"), {scrollWheelZoom:false, attributionControl:true, preferCanvas:true});
+  const base = {};
+  (cfg.layers || []).forEach((l, j) => { const t = L.tileLayer(l.url, {attribution:l.attribution || "", maxZoom:l.max_zoom || 16}); base[l.name] = t; if (j === 0) t.addTo(_map); });
+  if (Object.keys(base).length > 1) L.control.layers(base, null, {collapsed:false, position:"topleft"}).addTo(_map);
+  _mapYearCtl = L.control({position:"topright"}); _mapYearCtl.onAdd = () => L.DomUtil.create("div", "mapyear"); _mapYearCtl.addTo(_map);
+  _mapLegend = L.control({position:"bottomright"}); _mapLegend.onAdd = () => L.DomUtil.create("div", "mapleg"); _mapLegend.addTo(_map);
+  _map.setView([40.3, -89.6], 8);
+  return _map;
+}
+function exMapView(opt){
+  const body = $("chBody"), d = EX.cur, st = EX.state[d.key];
+  if (typeof L === "undefined"){ exMapShow(false); body.innerHTML = `<div class="empty">The map library didn't load. Ask the administrator to check that leaflet.min.js is deployed with the app.</div>`; return; }
+  const ld = dimFor("loc"), yd = dimFor("year");
+  const sizeOpt = d.byName.harvest_event_id !== undefined ? {agg:"distinct", col:"harvest_event_id", label:"sampling events"} : {agg:"count", label:"rows"};
+  const allC = aggregate(opt, [ld]), allN = aggregate(sizeOpt, [ld]);
+  const yrC = yd ? aggregate(opt, [ld, yd]) : new Map(), yrN = yd ? aggregate(sizeOpt, [ld, yd]) : new Map();
+  const years = [...new Set([...yrC.values()].map(r => r.parts[1]))].sort(natCmp);
+  if (st.mapYear !== null && st.mapYear !== undefined && !years.some(y => String(y) === String(st.mapYear))) st.mapYear = null;
+  // rows we can't place
+  const la = colOf(d, ["latitude"]), lo = colOf(d, ["longitude"]); let off = 0;
+  for (const i of EX.filtered) if (locKey(la.values[i], lo.values[i]) === null) off++;
+  const names = new Map(), sn = colOf(d, ["site_name"]);
+  if (sn) for (const i of EX.filtered){ const k = locKey(la.values[i], lo.values[i]); if (k && sn.values[i] && !names.has(k)) names.set(k, sn.values[i]); }
+  body.innerHTML = chartHead(`${opt.label} on the map`, `Colour = ${esc(opt.label.toLowerCase())} · circle size = number of ${sizeOpt.label} · nearby points (within ~100 m) are combined`
+      + (off ? ` · <b>${fmt(off)} row${off === 1 ? "" : "s"}</b> not shown (missing or out-of-range coordinates)` : ""))
+    + (years.length ? `<div class="mapctl"><button type="button" class="btn sm" id="mpPlay">${_mapTimer ? "Pause" : "▶ Play years"}</button>
+        <input type="range" id="mpYear" min="0" max="${years.length}" step="1" value="${st.mapYear == null ? 0 : years.findIndex(y => String(y) === String(st.mapYear)) + 1}" aria-label="Year">
+        <b id="mpLabel"></b></div>` : "");
+  ensureMap(); exMapShow(true);
+  const frame = () => {
+    const y = st.mapYear, src = y == null ? allC : new Map([...yrC].filter(([, r]) => String(r.parts[1]) === String(y)));
+    const nsrc = y == null ? allN : yrN;
+    // one colour scale per mode: across ALL years when stepping through years, so colours compare between years
+    const scale = colourScale(opt, [...(y == null ? allC : yrC).values()].map(r => r.v));
+    const maxN = Math.max(1, ...[...(y == null ? allN : yrN).values()].map(r => r.v));
+    if (_mapLayer){ _mapLayer.remove(); _mapLayer = null; }
+    const pts = [...src.values()].map(r => { const k = r.parts[0], nk = y == null ? k : k + SEP + r.parts[1], n = nsrc.get(nk); return {k, r, n: n ? n.v : 1}; }).sort((a,b) => b.n - a.n);
+    _mapLayer = L.layerGroup(pts.map(({k, r, n}) => {
+      const [lat, lon] = k.split(",").map(Number), t = scale.t(r.v);
+      return L.circleMarker([lat, lon], {radius: 4 + 12*Math.sqrt(n/maxN), color:"#fff", weight:1.5, fillColor:seqColor(t, true), fillOpacity:.9})
+        .bindTooltip(`<b>${esc(names.get(k) || k)}</b>${y == null ? "" : " · " + esc(y)}<br>${esc(opt.label)}: ${esc(niceVal(r.v, opt.dec))}${r.extra ? "<br>" + esc(r.extra) : ""}<br>${fmt(n)} ${esc(sizeOpt.label)}`, {sticky:true});
+    })).addTo(_map);
+    _mapYearCtl.getContainer().textContent = y == null ? (years.length ? `${years[0]}–${years[years.length-1]}` : "All years") : String(y);
+    _mapLegend.getContainer().innerHTML = `<div style="font-weight:700;margin-bottom:2px">${esc(opt.label)}</div>${legendBar(scale, opt, true, "")}<div class="fine">${y == null ? "All years together" : "Same scale for every year"}</div>`;
+    if ($("mpLabel")) $("mpLabel").textContent = y == null ? "All years" : String(y);
+    const rows = pts.map(({k, r, n}) => [names.get(k) || "", ...k.split(",").map(Number), y == null ? "all" : y, +r.v.toFixed(4), n]);
+    setChartData(`map_${opt.id}${y == null ? "" : "_" + y}`, ["Site name", "Latitude", "Longitude", "Year", opt.label, sizeOpt.label], rows);
+  };
+  frame();
+  // zoom to the points only when the set of places changes (not on every animation step)
+  const fitKey = d.key + "|" + [...allC.keys()].sort().join(";");
+  if (fitKey !== _mapFitKey && allC.size){ _mapFitKey = fitKey; const ll = [...allC.keys()].map(k => k.split(",").map(Number));
+    _map.fitBounds(L.latLngBounds(ll), {padding:[28,28], maxZoom:13}); }
+  const setIdx = j => { st.mapYear = j <= 0 ? null : years[j-1]; if ($("mpYear")) $("mpYear").value = j; frame(); };
+  if ($("mpYear")) $("mpYear").oninput = e => { stopMapPlay(); $("mpPlay").textContent = "▶ Play years"; setIdx(+e.target.value); };
+  if ($("mpPlay")) $("mpPlay").onclick = () => {
+    if (_mapTimer){ stopMapPlay(); $("mpPlay").textContent = "▶ Play years"; return; }
+    let j = st.mapYear == null ? 0 : years.findIndex(y => String(y) === String(st.mapYear)) + 1; if (j >= years.length) j = 0;
+    $("mpPlay").textContent = "Pause";
+    setIdx(++j);
+    _mapTimer = setInterval(() => { if (j >= years.length || !$("mpYear")){ stopMapPlay(); if ($("mpPlay")) $("mpPlay").textContent = "▶ Play years"; return; } setIdx(++j); }, 1300);
+  };
+}
+// redraw charts in the new theme's colours
+$("themeBtn").addEventListener("click", () => { if (EX.cur && EX.cur.loaded && !$("tab-explore").hidden) exChart(); });
 
 function exHelp(){
   const d = EX.cur; if (!d){ $("exHelp").hidden = true; return; }
-  const {opt, grp} = chartState();
+  const {opt, grp, view} = chartState();
   $("exHelp").hidden = false;
   $("exHelpBody").innerHTML = `
     <p><b>The page heading</b> names the <i>dataset</i> (the table below). <b>The chart</b> is a summary of that dataset, and you choose what it shows with <b>Show</b> and <b>By</b>.</p>
@@ -1158,12 +1480,15 @@ function exHelp(){
       ${MEASURE[d.key] ? `<li><b>${esc(MEASURE[d.key][1])}</b>: added up over those rows.</li>` : ""}
       ${d.byName.harvest_event_id !== undefined ? `<li><b>Sampling events</b>: how many separate Site Data visits are behind those rows.</li>` : ""}
       ${d.byName.species_code !== undefined ? `<li><b>Species</b>: how many different species codes appear.</li>` : ""}</ul>
-    ${opt && grp ? `<p style="margin-top:8px"><b>This chart (${esc(opt.label)}, by ${esc(grp.label.toLowerCase())}):</b> each bar is ${opt.help}</p>
-    <ul><li>It follows every filter above it. Hover a bar for the exact value; click a bar to filter everything to it.</li>
-      ${opt.agg === "rate" ? `<li><b>This is a rate, not a total</b>, so years with more fishing don't automatically look bigger. Compare it with <i>Fish counted</i> to see how much of a change is effort and how much is fish.</li>`
-        : (opt.agg === "sum" || opt.agg === "count") ? `<li><b>This is a raw total, not a catch rate.</b> A taller bar can just mean more fishing. For a fair comparison use <i>Catch per net → Catch per 100 yards of net</i>.</li>` : ""}
-      ${grp.id === "year" ? `<li>Partial years (e.g. 2015, which starts mid-year, or the current year) look small on totals.</li>` : ""}
-      ${grp.order === "value" ? `<li>Bars are sorted largest first; only the top ${grp.top} are shown.</li>` : ""}
+    ${opt ? `<p style="margin-top:8px"><b>This chart (${esc(opt.label)}):</b> ${opt.agg === "trend" || opt.agg === "hist" ? "" : "each value is "}${opt.help}</p>
+    <ul><li>It follows every filter above it. Hover for exact values; click a bar or square to filter everything to it. <b>Chart data (CSV)</b> downloads the numbers behind it.</li>
+      ${view === "heat" ? `<li><b>Heatmap</b>: one square per ${esc(grp ? grp.label.toLowerCase() : "row")} per year; the colour scale under it shows which end is higher. A grey square means no rows for that combination (no sampling), which is different from a pale square (sampled, low value).</li>` : ""}
+      ${view === "comp" ? `<li><b>Composition</b>: how the total splits between species (or carp groups) each year. <i>Share</i> makes every year 100%, so you see the mix, not the amount. Each species keeps the same colour whatever you filter; species outside the top 7 are grouped as <i>Other</i>.</li>` : ""}
+      ${view === "map" ? `<li><b>Map over time</b>: each circle is a place (points within about 100 m are combined). Colour shows the value, size shows how much sampling is behind it. Press <b>Play years</b> or drag the slider; every year uses the same colour scale, so colours can be compared between years. Rows with missing coordinates, or coordinates outside Illinois, are left off and counted above the map.</li>` : ""}
+      ${opt.agg === "rate" ? `<li><b>This is a rate, not a total</b>, so years with more fishing don't automatically look bigger. Effort is all nets fished (including nets where the species wasn't caught), so a 0 means nets were fished and nothing was caught.</li>`
+        : (opt.agg === "sum" || opt.agg === "count") ? `<li><b>This is a raw total, not a catch rate.</b> A bigger value can just mean more fishing. For a fair comparison use <i>Catch per net → Catch per 100 yards of net</i>.</li>` : ""}
+      ${view === "bars" && grp && grp.id === "year" ? `<li>Partial years (e.g. 2015, which starts mid-year, or the current year) look small on totals.</li>` : ""}
+      ${view === "bars" && grp && grp.order === "value" ? `<li>Bars are sorted largest first; only the top ${grp.top} are shown.</li>` : ""}
       <li>Rows the migration rejected are not included. If something looks low, check the <i>Data quality</i> tab.</li></ul>` : ""}`;
 }
 
@@ -1237,6 +1562,7 @@ function unpackRows(p){
 }
 let qaTimer;
 async function qaInit(refresh){
+  qaSrcLoad(refresh);
   const t0 = Date.now(); clearInterval(qaTimer);
   const msg = () => `<div class="loading"><span class="spinner"></span> Loading issues from the database… ${Math.round((Date.now()-t0)/1000)} s<br><span class="fine">The first load builds the full issue list and can take a little while; after that it is reused for 10 minutes.</span></div>`;
   $("qaReasons").innerHTML = msg(); qaTimer = setInterval(() => { if ($("qaReasons").querySelector(".loading")) $("qaReasons").innerHTML = msg(); }, 1000);
@@ -1652,6 +1978,425 @@ $("askForm").addEventListener("submit", e => { e.preventDefault(); askSend(); })
 $("askQ").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); askSend(); } });
 $("askQ").addEventListener("input", e => { const t = e.target; t.style.height = ""; t.style.height = Math.min(t.scrollHeight, 160) + "px"; });
 $("askClear").onclick = () => { ASK.history = []; ASK.results = {}; $("askLog").innerHTML = ""; $("askQ").focus(); };
+
+/* =====================================================================
+   DATA QUALITY: Access tables not in the master database
+===================================================================== */
+const SRC_LABEL = {LOADED:["Loaded","c-ok"], ARCHIVE:["Archive only","c-neutral"], LOOKUP:["Lookup list","c-neutral"], UNKNOWN:["Unknown table","c-warn"]};
+function srcChip(st){ const [l, c] = SRC_LABEL[st] || [st, "c-neutral"]; return `<span class="chip ${c}">${esc(l)}</span>`; }
+async function qaSrcLoad(refresh){
+  const box = $("qaSrc"); box.innerHTML = `<div class="loading"><span class="spinner"></span></div>`;
+  let r; try { r = await api("api/qa/source_tables" + (refresh ? "?refresh=1" : "")); }
+  catch(e){ if (e.message !== "401") box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const out = r.tables.filter(t => t.status !== "LOADED"), inn = r.tables.filter(t => t.status === "LOADED");
+  $("qaSrcHint").innerHTML = r.batch
+    ? `From the latest Access file imported: <b>${esc(r.batch.source_name)}</b>, imported ${esc(fmtDate(r.batch.created_at))} by ${esc(r.batch.created_by)} (batch <code>${esc(r.batch.batch_id.slice(0,12))}</code>).`
+    : `Tables in the Access file that the importer keeps only in the raw archive, or doesn't recognise.`;
+  const n = v => v === null || v === undefined ? "–" : fmt(v);
+  let h = "";
+  if (!r.available) h += `<div class="note">Row counts aren't available: ${esc(r.reason || "no imported batch")}. Below is what the importer does with these tables by design. Ask an administrator to run <code>sql/50_source_coverage_views.sql</code> and grant it to your login.</div>`;
+  h += out.length ? `<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Access table</th><th class="num">Rows in file</th><th>Kind</th><th>What this means</th></tr></thead><tbody>${
+      out.map(t => `<tr><td><b>${esc(t.access_table)}</b></td><td class="num">${n(t.source_rows)}</td><td>${srcChip(t.status)}</td><td class="wrap">${esc(t.note)}${t.example_reason ? ` <span class="fine">(${esc(t.example_reason)})</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Every table in the file is loaded into the master database.</div>`;
+  if (inn.length) h += `<details class="help" style="margin-top:12px"><summary>Tables that are loaded (${inn.length}): rows in the file vs rows in the master database</summary>
+    <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Access table</th><th>Master table</th><th class="num">Rows in file</th><th class="num">Linked in master</th><th class="num">Held</th><th class="num">Rejected</th><th class="num">Not in master</th></tr></thead><tbody>${
+      inn.map(t => { const miss = t.mapped_rows === undefined || t.source_rows === undefined ? null : Math.max(0, t.source_rows - t.mapped_rows);
+        return `<tr><td>${esc(t.access_table)}</td><td><code>irbs.${esc(t.target)}</code></td><td class="num">${n(t.source_rows)}</td><td class="num">${n(t.mapped_rows)}</td><td class="num">${n(t.hold_rows)}</td><td class="num">${n(t.reject_rows)}</td><td class="num">${miss ? `<b>${fmt(miss)}</b>` : n(miss)}</td></tr>`; }).join("")}</tbody></table></div></details>`;
+  box.innerHTML = h;
+}
+
+/* =====================================================================
+   DATABASE GUIDE
+===================================================================== */
+const GD = {data:null, tables:null};
+const FLOW = [
+  {sch:"Source", t:"Access file", p:"AC Master / Fish Collection, as the team keeps it. Never changed by the importer.", c:"Site Data, Net Data, Fish Count…"},
+  {sch:"raw_ac", t:"Raw copy", p:"Every row of every table, stored exactly as read (one JSON record per row). One batch per file.", c:"raw_ac.platform_row"},
+  {sch:"stg", t:"Decision per row", p:"The importer decides each row: CANDIDATE, SKIP, HOLD, REJECT or ARCHIVE, with a reason.", c:"stg.platform_row"},
+  {sch:"irbs", t:"Master tables", p:"Clean, linked records (events → nets → catches …). Each keeps a link back to its Access row.", c:"irbs.harvest_event, irbs.source_record_map"},
+  {sch:"irbs views", t:"Analysis views", p:"Ready-joined tables for analysis, shown in Explore and downloadable to Excel.", c:"irbs.vw_harvest_*"},
+];
+const FAQ = [
+  ["Catch, effort or CPUE for a site, reach or year", "Explore › <a href=\"#explore/catch_per_net\" data-go>Catch per net</a> (per net and species) or <a href=\"#explore/catch\" data-go>Catch by site</a> (all catches, including those not tied to a net)."],
+  ["Coordinates, water temperature, DO or Secchi for a visit", "Explore › <a href=\"#explore/site_event\" data-go>Sites / sampling events</a>. In the database: <code>irbs.harvest_environment</code> and <code>irbs.generated_location</code>."],
+  ["Lengths, weights, sex or ages of individual fish", "Explore › <a href=\"#explore/individual_fish\" data-go>Individual fish</a>. Ages are in <code>irbs.harvest_age_estimate</code>."],
+  ["A tagged fish's history", "Explore › <a href=\"#explore/tag_deployments\" data-go>Tags put on fish</a> and <a href=\"#explore/tag_recaptures\" data-go>Tag recaptures</a>."],
+  ["Which Access row a number came from", "Use <b>Look up a master record</b> above with the ID from Explore (e.g. <code>harvest_event_id</code>), or <b>Trace an Access row</b> the other way."],
+  ["Why an Access row isn't in the database", "Trace it above, or check the <a href=\"#quality\" data-go>Data quality</a> tab (rejects, quality issues, and Access tables that aren't loaded)."],
+  ["New field data that hasn't been reviewed yet", "<a href=\"#entry\" data-go>Data entry</a> › Submissions. It is held in <code>entry.submission</code> and becomes master data only after review."],
+];
+const GLOSS = [
+  ["Batch", "One imported Access file. Its ID is the file's SHA-256 fingerprint, so the same file is always the same batch."],
+  ["Phase", "One approved step of an import: install, raw, stage, then final:<table> for each Access table."],
+  ["Lineage", "irbs.source_record_map: Access database + table + ID → master table + ID. Every loaded row has one."],
+  ["Reject", "An Access row that could not be loaded (irbs.etl_reject keeps the reason and the full row)."],
+  ["Quality issue", "A row that loaded but was flagged for a look (irbs.etl_quality_issue)."],
+  ["catch_level", "NET = the catch is tied to a specific net; EVENT = only to the site visit (the net couldn't be identified)."],
+  ["time_basis", "Whether a sampling time was recorded, or only the date."],
+];
+async function gdInit(){
+  $("gdFlow").innerHTML = FLOW.map(f => `<div class="fb"><span class="sch">${esc(f.sch)}</span><b>${esc(f.t)}</b><p>${esc(f.p)}</p><p><code>${esc(f.c)}</code></p></div>`).join("")
+    + `<div class="flow-side" style="grid-column:1/-1">Alongside: rows that can't be loaded go to <code>irbs.etl_reject</code>, loaded rows that need a look to <code>irbs.etl_quality_issue</code> (both in the Data quality tab). Data typed into the <b>Data entry</b> tab waits in <code>entry.submission</code> until a reviewer approves it, then goes straight to the master tables with lineage source <i>IRBS Data Entry</i>.</div>`;
+  $("gdFaq").innerHTML = `<dl class="faq">${FAQ.map(([q,a]) => `<dt>${esc(q)}</dt><dd>${a}</dd>`).join("")}</dl>`;
+  $("gdFaq").querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); const h = a.getAttribute("href").slice(1), [tab, key] = h.split("/");
+    if (key){ try { history.replaceState(null, "", "#explore/" + key); } catch(_){} if (loaded.explore){ const i = EX.ds.findIndex(d => d.key === key); if (i >= 0) exSelect(i); } }
+    showTab(tab); });
+  try { GD.data = await api("api/guide"); } catch(e){ if (e.message !== "401") $("gdSources").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const d = GD.data, dsByView = Object.fromEntries(d.datasets.map(x => [x.view.replace(/^irbs\./,""), x]));
+  $("gdGloss").innerHTML = `<dl class="faq">${Object.entries(d.dispositions).map(([k,v]) => `<dt><code>${esc(k)}</code></dt><dd>${esc(v)}</dd>`).join("")}${GLOSS.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  $("gdSources").innerHTML = `<table><thead><tr><th>Access table</th><th>Goes to</th><th>One row is…</th><th>Read it in Explore</th><th></th></tr></thead><tbody>${
+    d.sources.map((s,i) => `<tr><td><b>${esc(s.access)}</b>${s.access !== s.logical ? `<div class="fine">stored as “${esc(s.logical)}”</div>` : ""}</td>
+      <td class="wrap"><code>irbs.${esc(s.target)}</code>${s.also.length ? `<div class="fine">+ ${s.also.map(a => `<code>${esc(a)}</code>`).join(" ")}</div>` : ""}</td>
+      <td class="wrap">${esc(s.grain)}</td>
+      <td class="wrap">${s.views.filter(v => dsByView[v]).map(v => `<a href="#explore/${dsByView[v].key}" data-go2="${dsByView[v].key}">${esc(dsByView[v].title.replace(/ \(.*\)$/,""))}</a>`).join("<br>")}</td>
+      <td><button class="btn sm" data-src="${i}" type="button">Fields</button></td></tr>`).join("")}
+    ${d.archive.map(a => `<tr><td><b>${esc(a.access)}</b></td><td>${srcChip("ARCHIVE")}</td><td class="wrap" colspan="3">${esc(a.note)}</td></tr>`).join("")}
+    <tr><td><b>tblk_… / tbllk_…</b></td><td>${srcChip("LOOKUP")}</td><td class="wrap" colspan="3">Access pick lists. Kept in the raw archive; the master database has its own reference tables.</td></tr>
+    <tr><td><b>Any other table</b></td><td>${srcChip("UNKNOWN")}</td><td class="wrap" colspan="3">Held (UNKNOWN_SOURCE_TABLE) and kept in the raw archive until a loader is written for it.</td></tr></tbody></table>`;
+  $("gdSources").querySelectorAll("[data-go2]").forEach(a => a.onclick = e => { e.preventDefault(); const key = a.dataset.go2;
+    try { history.replaceState(null, "", "#explore/" + key); } catch(_){} if (loaded.explore){ const i = EX.ds.findIndex(x => x.key === key); if (i >= 0) exSelect(i); } showTab("explore"); });
+  $("gdSources").querySelectorAll("[data-src]").forEach(b => b.onclick = () => gdFields(d.sources[+b.dataset.src]));
+  $("gdTraceTable").innerHTML = d.sources.map(s => `<option>${esc(s.access)}</option>`).join("") + d.archive.map(a => `<option>${esc(a.access)}</option>`).join("");
+  const masters = Object.keys(d.tables).filter(t => t.startsWith("irbs.") && !/etl_|platform_|source_record_map/.test(t)).map(t => t.slice(5));
+  $("gdRecTable").innerHTML = masters.map(t => `<option>${esc(t)}</option>`).join("");
+  gdLoadTables();
+}
+function gdFields(s){
+  const rows = s.fields || [];
+  openDrawer(s.access, `→ irbs.${s.target}${s.also.length ? " + " + s.also.join(", ") : ""}`,
+    `<p>${esc(s.how)}</p><p class="fine">Every loaded row is linked in <code>irbs.source_record_map</code> as source table “${esc(s.logical)}” + its Access <code>ID</code>. The raw row is kept unchanged in <code>raw_ac</code>.</p>
+     ${rows.length ? `<h4>Access column → master column</h4><div class="tbl-wrap"><table><thead><tr><th>Access column</th><th>Master table.column</th><th>Note</th></tr></thead><tbody>${
+       rows.map(([a,b,c]) => `<tr><td class="wrap"><b>${esc(a)}</b></td><td class="wrap"><code>${esc(b)}</code></td><td class="wrap">${esc(c)}</td></tr>`).join("")}</tbody></table></div>`
+       : `<div class="note">Column-level details for this table aren't written up yet. The raw row is always available with <b>Trace an Access row</b>.</div>`}`, "");
+}
+async function gdLoadTables(refresh){
+  const box = $("gdTables");
+  try { GD.tables = (await api("api/guide/tables" + (refresh ? "?refresh=1" : ""))).tables; }
+  catch(e){ if (e.message !== "401") box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  gdRenderTables();
+}
+function gdRenderTables(){
+  const q = ($("gdFind").value || "").trim().toLowerCase(), docs = GD.data ? GD.data.tables : {}, box = $("gdTables");
+  const list = (GD.tables || []).filter(t => !q || t.name.toLowerCase().includes(q) || (docs[t.name] || "").toLowerCase().includes(q) || t.columns.some(c => c[0].toLowerCase().includes(q)));
+  if (!list.length){ box.innerHTML = `<div class="empty">${GD.tables && GD.tables.length ? "Nothing matches." : "Your login can't see any tables in these schemas."}</div>`; return; }
+  const SCH = {irbs:"irbs: master tables and analysis views", entry:"entry: data entry holding area", raw_ac:"raw_ac: raw copies of Access files", stg:"stg: importer decisions"};
+  let h = "", last = null;
+  for (const t of list){
+    if (t.schema !== last){ h += `<div class="gd-schema">${esc(SCH[t.schema] || t.schema)}</div>`; last = t.schema; }
+    const doc = docs[t.name] || (t.name.startsWith("raw_ac.snapshot_") ? "Baseline copy of an Access table from the first migration (2024)." : t.kind === "view" ? "View" : "");
+    const hit = q && t.columns.some(c => c[0].toLowerCase().includes(q));
+    h += `<details class="gd-table" ${hit ? "open" : ""}><summary><span class="nm">${esc(t.name)}</span><span class="chip c-neutral">${t.kind}</span>${t.rows !== null && t.rows !== undefined ? `<span class="fine">${fmt(t.rows)} rows</span>` : ""}<span class="ds">${esc(doc)}</span></summary>
+      <div class="cols">${t.columns.map(c => `<code title="${esc(c[1])}${c[2] ? ", can be blank" : ""}" ${q && c[0].toLowerCase().includes(q) ? 'style="outline:2px solid var(--accent)"' : ""}>${esc(c[0])}</code>`).join("")}</div></details>`;
+  }
+  box.innerHTML = h;
+}
+let gdFindT; $("gdFind").addEventListener("input", () => { clearTimeout(gdFindT); gdFindT = setTimeout(gdRenderTables, 150); });
+function kvHTML(obj){ if (!obj) return `<div class="fine">–</div>`;
+  return `<dl class="kv">${Object.entries(obj).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${v === null || v === "" ? '<span class="null">blank</span>' : esc(typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("")}</dl>`; }
+$("gdTraceForm").addEventListener("submit", async e => {
+  e.preventDefault(); const box = $("gdTrace"), table = $("gdTraceTable").value, id = $("gdTraceId").value.trim();
+  if (!id){ $("gdTraceId").focus(); return; }
+  box.innerHTML = `<div class="loading"><span class="spinner"></span></div>`;
+  try {
+    const r = await api(`api/guide/trace?table=${encodeURIComponent(table)}&id=${encodeURIComponent(id)}`);
+    const st = r.staging[0], raw = st ? st.payload : r.baseline;
+    let verdict;
+    if (r.lineage.length) verdict = `<div class="note" style="border-color:var(--ok)"><b>In the master database</b> as ${r.lineage.map(l => `<code>${esc(l.target_table)}</code> #${esc(l.target_record_id)}`).join(", ")}.</div>`;
+    else if (r.rejects.length) verdict = `<div class="note" style="border-color:var(--err)"><b>Not loaded</b>: ${esc(r.rejects[0].error_code)}. ${esc(r.rejects[0].error_message || "")}</div>`;
+    else if (st) verdict = `<div class="note"><b>Not in the master database.</b> The importer's decision: ${esc(st.disposition)} (${esc(st.reason)}).</div>`;
+    else if (r.status.status !== "LOADED") verdict = `<div class="note">${srcChip(r.status.status)} ${esc(r.status.note)}</div>`;
+    else verdict = `<div class="note">No trace of ID <b>${esc(id)}</b> in ${esc(table)}. Check the ID (it's the Access <code>ID</code> column).</div>`;
+    box.innerHTML = `<div class="trace">${verdict}
+      ${r.lineage.length ? `<h4>Master rows</h4><div class="tbl-wrap"><table><thead><tr><th>Table</th><th class="num">ID</th><th>How it was linked</th><th></th></tr></thead><tbody>${
+        r.lineage.map(l => `<tr><td><code>${esc(l.target_table)}</code></td><td class="num">${esc(l.target_record_id)}</td><td>${esc(l.resolution_type || "")}</td><td><button class="btn sm" type="button" data-rec="${esc(l.target_table)}|${esc(l.target_record_id)}">Open</button></td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${r.staging.length ? `<h4>Importer decisions</h4><div class="tbl-wrap"><table><thead><tr><th>File</th><th>Imported</th><th>Decision</th><th>Reason</th></tr></thead><tbody>${
+        r.staging.map(s => `<tr><td>${esc(s.source_name)}</td><td>${esc(fmtDate(s.created_at))}</td><td><b>${esc(s.disposition)}</b></td><td class="wrap">${esc(s.reason)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${r.rejects.length ? `<h4>Rejects</h4>${r.rejects.map(x => `<div class="fine">Run ${esc(x.etl_run_id)}${x.phase ? " · " + esc(x.phase) : ""}: <b>${esc(x.error_code)}</b> ${esc(x.error_message || "")}</div>`).join("")}` : ""}
+      ${r.quality.length ? `<h4>Quality issues</h4>${r.quality.map(x => `<div class="fine">Run ${esc(x.etl_run_id)} · ${esc(x.severity)}: <b>${esc(x.issue_code)}</b> ${esc(x.issue_message || "")}</div>`).join("")}` : ""}
+      ${raw ? `<details class="help" open><summary>The Access row as stored (${st ? "raw_ac.platform_row" : "first-migration copy"})</summary>${kvHTML(raw)}</details>` : ""}
+      ${r.errors.length ? `<div class="fine" style="margin-top:8px">Not shown (your login can't read it): ${esc(r.errors.map(x => x.split(":")[0]).join(", "))}</div>` : ""}</div>`;
+    box.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => { const [t, i] = b.dataset.rec.split("|"); $("gdRecTable").value = t; $("gdRecId").value = i; $("gdRecForm").requestSubmit(); $("gdRec").scrollIntoView({block:"nearest"}); });
+  } catch(err){ if (err.message !== "401") box.innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+});
+$("gdRecForm").addEventListener("submit", async e => {
+  e.preventDefault(); const box = $("gdRec"), table = $("gdRecTable").value, id = $("gdRecId").value.trim();
+  if (!/^\d+$/.test(id)){ $("gdRecId").focus(); return; }
+  box.innerHTML = `<div class="loading"><span class="spinner"></span></div>`;
+  try {
+    const r = await api(`api/guide/record?table=${encodeURIComponent(table)}&id=${id}`);
+    box.innerHTML = `<div class="trace">${r.record ? "" : `<div class="note">No ${esc(table)} with ${esc(r.key)} = ${esc(id)}.</div>`}
+      ${r.sources.length ? `<h4>Came from</h4>${r.sources.map(x => `<div><b>${esc(x.source_table)}</b> ID <code>${esc(x.source_record_id)}</code> <span class="fine">${esc(x.source_database)}${x.resolution_type ? " · " + esc(x.resolution_type) : ""}</span> <button class="btn sm link" type="button" data-tr="${esc(x.source_table)}|${esc(x.source_record_id)}">trace</button></div>`).join("")}` : r.record ? `<div class="fine">No lineage rows (e.g. a reference row, or one created by the importer for several Access rows).</div>` : ""}
+      ${r.record ? `<h4>${esc(table)} #${esc(id)}</h4>${kvHTML(r.record)}` : ""}</div>`;
+    box.querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { const [t, i] = b.dataset.tr.split("|");
+      const opt = [...$("gdTraceTable").options].find(o => o.value === t || (GD.data && GD.data.sources.some(s => s.logical === t && s.access === o.value)));
+      if (opt) $("gdTraceTable").value = opt.value; $("gdTraceId").value = i; $("gdTraceForm").requestSubmit(); });
+  } catch(err){ if (err.message !== "401") box.innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+});
+
+/* =====================================================================
+   DATA UPLOAD (administrators)
+===================================================================== */
+const UP = {status:null, target:"main", mode:"IMPORT", batch:null, phases:null, overview:null, upload:null, plan:null, job:null, poll:null};
+const MODE_HINT = {
+  REVIEW: "<b>Review</b> runs the importer's database checks for a batch: lineage, unique source rows, foreign keys, net/event consistency. SELECT only; nothing is written.",
+  IMPORT: "<b>Import</b> goes phase by phase: <i>raw</i> copy → <i>stage</i> decisions → <i>final</i> load of each Access table. Each phase shows a preview first and needs your approval; completed phases are never repeated.",
+  RETRY: "<b>Retry</b> re-loads reviewed rows that were held or rejected, after the checks pass. Like the console importer, it only runs on a <b>TEST</b> database.",
+};
+const PHASE_HELP = {
+  install: "Creates the four import tables (raw_ac.platform_batch, raw_ac.platform_row, stg.platform_row, irbs.platform_phase). One time only.",
+  raw: "Stores an exact copy of every row of every table in this Access file (raw_ac). The master tables are not touched.",
+  stage: "Records the importer's decision for every row (stg.platform_row): CANDIDATE, SKIP, HOLD, REJECT or ARCHIVE.",
+};
+function phaseHelp(p){
+  if (PHASE_HELP[p.phase]) return PHASE_HELP[p.phase];
+  const t = p.table || p.phase.slice(6);
+  return p.src_status === "LOADED"
+    ? `Loads the new (CANDIDATE) rows of ${t} into irbs.${p.target}, with lineage. Holds and rejects are logged for the Data quality tab.`
+    : `${t}: ${p.note || "archive only"} Rows are logged; nothing goes into the master tables.`;
+}
+function envChip(env){ return `<span class="envchip env-${env}">${env === "production" ? "PRODUCTION" : "TEST"}</span>`; }
+function shortB(b){ return b ? b.slice(0, 12) + "…" : ""; }
+
+async function upInit(){
+  $("upModes").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => upSetMode(b.dataset.mode));
+  $("upRefresh").onclick = () => upRefresh();
+  $("upTarget").onchange = () => { UP.target = $("upTarget").value; UP.plan = null; upRefresh(); };
+  $("upBatchSel").onchange = () => { if ($("upBatchSel").value) upSelectBatch($("upBatchSel").value); };
+  $("upSend").onclick = () => { const f = $("upFile").files[0]; if (f) upUpload(f); else $("upFile").click(); };
+  const drop = $("upDrop");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) upUpload(f); });
+  upSetMode("IMPORT", true);
+  await upRefresh();
+}
+async function upRefresh(){
+  try { UP.status = await api("api/admin/status"); }
+  catch(e){ if (e.message !== "401") $("upStatus").innerHTML = `<div class="card empty" style="grid-column:1/-1">${esc(e.message)}</div>`; return; }
+  const s = UP.status;
+  if (!$("upTarget").options.length) $("upTarget").innerHTML = s.targets.map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join("");
+  UP.target = $("upTarget").value || "main";
+  const t = s.targets.find(x => x.id === UP.target) || s.targets[0];
+  $("upStatus").innerHTML = [
+    ["Database", `${esc(t.database)} ${envChip(t.environment)}`, esc(t.server), t.environment === "production" ? "var(--err)" : "var(--ok)"],
+    ["Importer", s.importer_ok ? "Ready" : "Not available", s.importer_ok ? `IRBS_Import_Readable.py · Python ${esc(s.python)}` : esc(s.importer_error || ""), s.importer_ok ? "var(--ok)" : "var(--err)"],
+    ["Access driver", s.access_driver ? "Found" : "Missing", s.access_driver ? esc(s.access_driver) : "Can't read .accdb files on this server (see DEPLOY.md)", s.access_driver ? "var(--ok)" : "var(--warn)"],
+    ["Running now", s.running ? esc(s.running.label) : "Nothing", s.running ? `by ${esc(s.running.owner)}` : "One import job at a time", s.running ? "var(--accent)" : "var(--border-2)"],
+  ].map(([l, v, f, c]) => `<div class="kpi" style="--kc:${c}"><div class="l">${l}</div><div class="v" style="font-size:19px;overflow-wrap:anywhere">${v}</div><div class="f">${f}</div></div>`).join("");
+  $("upSend").disabled = !s.access_driver || !s.importer_ok;
+  if (s.running && (!UP.job || UP.job.id !== s.running.id)) upWatch(s.running, null);
+  await upLoadOverview();
+  if (UP.batch) await upLoadPhases(); else upRenderMain();
+}
+function upSetMode(m, quiet){
+  UP.mode = m;
+  $("upModes").querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
+  $("upModeHint").innerHTML = MODE_HINT[m];
+  $("upStepTitle").textContent = {IMPORT:"2. Phases", REVIEW:"2. Review checks", RETRY:"2. Retry held rows"}[m];
+  UP.plan = null; $("upPlanCard").hidden = true;
+  if (!quiet) upRenderMain();
+}
+async function upLoadOverview(){
+  try { UP.overview = await api(`api/admin/overview?target=${UP.target}`); }
+  catch(e){ if (e.message !== "401"){ $("upBatches").innerHTML = `<div class="empty">${esc(e.message)}</div>`; $("upIssues").innerHTML = ""; } return; }
+  const o = UP.overview;
+  $("upBatchSel").innerHTML = `<option value="">Choose a batch</option>` + o.batches.map(b => `<option value="${b.batch_id}" ${b.batch_id === UP.batch ? "selected" : ""}>${esc(b.source_name)} · ${esc(fmtDate(b.created_at))} · ${shortB(b.batch_id)}</option>`).join("");
+  $("upBatches").innerHTML = !o.installed ? `<div class="empty">The import tables aren't installed in this database yet. Upload a file and approve the <b>install</b> phase first.</div>`
+    : o.batches.length ? `<table><thead><tr><th>Imported</th><th>File</th><th>Batch</th><th class="num">Rows</th><th>Phases approved</th><th></th></tr></thead><tbody>${
+      o.batches.map(b => `<tr><td>${esc(fmtDate(b.created_at))}<div class="fine">${esc(b.created_by)}</div></td><td>${esc(b.source_name)}</td><td><code>${shortB(b.batch_id)}</code></td><td class="num">${fmt(b.rows)}</td>
+        <td class="wrap">${fmt(b.phases.length)}${b.phases.length ? ` <span class="fine">· last ${esc(b.phases[b.phases.length-1].phase)} by ${esc(b.phases[b.phases.length-1].approved_by)}</span>` : ""}</td>
+        <td style="white-space:nowrap"><button class="btn sm" type="button" data-sel="${b.batch_id}">Select</button> <a class="btn sm" href="api/admin/report?target=${UP.target}&batch=${b.batch_id}">Report</a></td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">No batches yet.</div>`;
+  $("upBatches").querySelectorAll("[data-sel]").forEach(b => b.onclick = () => { upSelectBatch(b.dataset.sel); window.scrollTo({top:0, behavior:"smooth"}); });
+  $("upIssues").innerHTML = o.issues && o.issues.length ? `<table><thead><tr><th>Access table</th><th>Decision</th><th>Reason</th><th class="num">Rows</th><th class="num">Batches</th></tr></thead><tbody>${
+      o.issues.map((r,i) => `<tr class="clickable" data-iss="${i}"><td>${esc(r.source_table)}</td><td><span class="chip ${r.disposition === "REJECT" ? "c-REJECT" : "c-warn"}">${esc(r.disposition)}</span></td><td class="wrap">${esc(r.reason)}</td><td class="num">${fmt(r.rows)}</td><td class="num">${fmt(r.batches)}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">${o.installed ? "No holds or rejects." : "Nothing yet."}</div>`;
+  $("upIssues").querySelectorAll("[data-iss]").forEach(tr => tr.onclick = () => upIssueRows(o.issues[+tr.dataset.iss]));
+}
+async function upIssueRows(r){
+  openDrawer(`${r.source_table}: ${r.reason}`, `${r.disposition} · ${fmt(r.rows)} rows`, `<div class="loading"><span class="spinner"></span></div>`, "");
+  try {
+    const d = await api(`api/admin/issue_rows?target=${UP.target}&source=${encodeURIComponent(r.source_table)}&reason=${encodeURIComponent(r.reason)}`);
+    const keys = [...new Set(d.rows.flatMap(x => Object.keys(x.payload || {})))].filter(k => k !== "ID").slice(0, 12);
+    $("drBody").innerHTML = `<p class="fine">First ${fmt(d.rows.length)} rows. Fix them in Access, then import the file again (or Retry on the test database).</p>
+      <div class="tbl-wrap tall"><table><thead><tr><th>Batch</th><th class="num">Row</th><th>ID</th>${keys.map(k => `<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${
+      d.rows.map(x => `<tr><td><code>${esc(x.batch_id.slice(0,8))}</code></td><td class="num">${esc(x.row_number)}</td><td>${esc(x.source_id ?? "")}</td>${keys.map(k => `<td title="${esc(x.payload[k] ?? "")}">${esc(x.payload[k] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  } catch(e){ if (e.message !== "401") $("drBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function upUpload(file){
+  if (!/\.(accdb|mdb)$/i.test(file.name)){ toast("Choose an Access file (.accdb or .mdb).", true); return; }
+  const max = (UP.status && UP.status.max_upload_mb || 1024) * 1048576;
+  if (file.size > max){ toast(`That file is larger than ${UP.status.max_upload_mb} MB.`, true); return; }
+  const fd = new FormData(); fd.append("file", file);
+  const x = new XMLHttpRequest(), bar = $("upProg");
+  bar.hidden = false; bar.firstElementChild.style.width = "0"; $("upSend").disabled = true;
+  x.open("POST", "api/admin/upload"); x.setRequestHeader("X-IRBS-Request", "1");
+  x.upload.onprogress = e => { if (e.lengthComputable) bar.firstElementChild.style.width = Math.round(e.loaded / e.total * 100) + "%"; };
+  x.onloadend = () => {
+    $("upSend").disabled = false; setTimeout(() => bar.hidden = true, 800);
+    let b = {}; try { b = JSON.parse(x.responseText || "{}"); } catch(_){}
+    if (x.status === 401){ showLogin("Your session ended. Please sign in again."); return; }
+    if (x.status < 200 || x.status >= 300){ toast(b.error || `Upload failed (${x.status || "network error"})`, true); return; }
+    $("upFileInfo").innerHTML = `<div class="loading"><span class="spinner"></span> Reading ${esc(file.name)}…</div>`;
+    upWatch(b.job, j => { if (j.status === "done"){ UP.upload = j.result; upShowUpload(j.result); upSelectBatch(j.result.upload.batch_id); } else $("upFileInfo").innerHTML = `<div class="note" style="border-color:var(--err)">${esc(j.error)}</div>`; });
+  };
+  x.send(fd);
+}
+function upShowUpload(r){
+  const u = r.upload;
+  $("upFileInfo").innerHTML = `${r.warnings.map(w => `<div class="note" style="border-color:var(--err)">${esc(w)}</div>`).join("")}
+    <dl class="kv"><dt>File</dt><dd><b>${esc(u.source_name)}</b> (${(u.size/1e6).toFixed(1)} MB)</dd><dt>Batch</dt><dd><code>${esc(u.batch_id)}</code></dd><dt>Rows</dt><dd>${fmt(u.rows)} in ${u.tables.length} tables</dd></dl>
+    <div class="tbl-wrap" style="max-height:320px"><table><thead><tr><th>Access table</th><th class="num">Rows</th><th>What the importer does</th></tr></thead><tbody>${
+      u.tables.map(t => `<tr><td>${esc(t.name)}</td><td class="num">${fmt(t.rows)}</td><td class="wrap">${srcChip(t.status)} ${t.target ? `<code>irbs.${esc(t.target)}</code>` : `<span class="fine">${esc(t.note)}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function upSelectBatch(batch){
+  UP.batch = batch; UP.plan = null; $("upPlanCard").hidden = true;
+  [...$("upBatchSel").options].forEach(o => o.selected = o.value === batch);
+  if (UP.upload && UP.upload.upload.batch_id !== batch) $("upFileInfo").innerHTML = "";
+  await upLoadPhases();
+}
+async function upLoadPhases(){
+  $("upMain").innerHTML = `<div class="loading"><span class="spinner"></span></div>`;
+  try { UP.phases = await api(`api/admin/phases?target=${UP.target}&batch=${UP.batch}`); }
+  catch(e){ if (e.message !== "401") $("upMain").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  upRenderMain();
+}
+function upBusy(){ return UP.job && UP.job.status === "running"; }
+function upRenderMain(){
+  const box = $("upMain"), p = UP.phases;
+  if (!UP.batch || !p){ box.innerHTML = `<div class="empty">Upload an Access file or choose a batch.</div>`; return; }
+  const head = `<dl class="kv"><dt>Batch</dt><dd><b>${esc(p.source_name || "")}</b> <code>${shortB(p.batch_id)}</code></dd><dt>Database</dt><dd>${esc(p.target.database)} ${envChip(p.target.environment)}</dd>
+    <dt>Access file</dt><dd>${p.file_uploaded ? "uploaded in this session" : p.in_database ? "raw copy already in the database" : "not uploaded"}</dd></dl>`;
+  if (UP.mode === "IMPORT"){
+    const done = p.phases.filter(x => x.status === "done").length;
+    box.innerHTML = head + `<div class="fine" style="margin:4px 0 6px">${fmt(done)} of ${fmt(p.phases.length)} phases done${p.next ? "" : " · <b>this batch is fully imported</b>"}</div>
+      <div class="tbl-wrap"><table class="phases"><thead><tr><th class="num">#</th><th>Phase</th><th>Status</th><th></th></tr></thead><tbody>${
+      p.phases.map(x => `<tr class="${x.status}"><td class="num">${x.index}</td><td class="wrap"><b>${esc(x.phase)}</b><div class="fine">${esc(phaseHelp(x))}</div></td>
+        <td class="wrap">${x.status === "done" ? `<span class="chip c-ok">Done</span><div class="fine">${esc(x.approved_by)} · ${esc(fmtDate(x.completed_at))}</div>` : x.status === "next" ? `<span class="chip c-warn">Next</span>` : `<span class="chip c-neutral">Waiting</span>`}</td>
+        <td>${x.status === "next" ? `<button class="btn primary sm" type="button" data-prev="${esc(x.phase)}" ${upBusy() ? "disabled" : ""}>Preview</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
+      ${p.next === "raw" && !p.file_uploaded ? `<div class="note">The <b>raw</b> phase needs the Access file itself. Upload it on the left (same file = same batch).</div>` : ""}`;
+    box.querySelectorAll("[data-prev]").forEach(b => b.onclick = () => upPreview(b.dataset.prev));
+  } else if (UP.mode === "REVIEW"){
+    box.innerHTML = head + (p.in_database ? `<p>Runs the importer's read-only checks for this batch on <b>${esc(p.target.database)}</b>. They need the raw and stage phases to be done.</p>
+      <button class="btn primary" type="button" id="upRunReview" ${upBusy() ? "disabled" : ""}>Run read-only checks</button>` : `<div class="note">This batch isn't in the database yet. Import at least the raw and stage phases first.</div>`);
+    if ($("upRunReview")) $("upRunReview").onclick = upReview;
+  } else {
+    const test = p.target.environment === "test";
+    box.innerHTML = head + (!test ? `<div class="note" style="border-color:var(--warn)">Retry is only allowed on a <b>TEST</b> database, the same rule as the console importer. ${UP.status && UP.status.targets.some(t => t.environment === "test") ? "Choose the test database at the top." : "Set <code>IRBS_IMPORT_TEST_DATABASE</code> to add one (see DEPLOY.md)."}</div>`
+      : `<p>Choose an Access table. The checks run first; retry is blocked if any fails. Then you'll see which held rows would be loaded.</p>
+        <div class="filters" style="grid-template-columns:minmax(0,1fr) auto"><label class="f">Access table<select id="upRetrySrc">${p.retry_sources.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
+        <button class="btn primary" type="button" id="upRetryGo" ${upBusy() || !p.retry_sources.length ? "disabled" : ""}>Preview retry</button></div>
+        ${p.retries.length ? `<div class="fine" style="margin-top:8px">Earlier retries: ${p.retries.map(r => `${esc(r.phase)} (${esc(r.approved_by)})`).join(", ")}</div>` : ""}`);
+    if ($("upRetryGo")) $("upRetryGo").onclick = () => upRetryPreview($("upRetrySrc").value);
+  }
+}
+function upWatch(job, done){
+  UP.job = job; clearTimeout(UP.poll);
+  const logEl = $("upLog"); logEl.textContent = ""; let since = 0;
+  const show = j => { $("upJobState").innerHTML = `${esc(j.label)} · ${j.status === "running" ? `<span class="spinner"></span> running ${j.seconds}s` : j.status === "done" ? `<b style="color:var(--ok)">finished</b> in ${j.seconds}s` : `<b style="color:var(--err)">stopped</b>`} · ${esc(j.owner)}`; };
+  show(job); upRenderMain();
+  const tick = async () => {
+    let j; try { j = await api(`api/admin/job/${job.id}?since=${since}`); } catch(e){ if (e.message !== "401") UP.poll = setTimeout(tick, 3000); return; }
+    if (j.log.length){ const atEnd = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 20; logEl.textContent += j.log.join("\n") + "\n"; since = j.log_total; if (atEnd) logEl.scrollTop = logEl.scrollHeight; }
+    UP.job = j; show(j);
+    if (j.status === "running"){ UP.poll = setTimeout(tick, 1200); return; }
+    upRenderMain();
+    if (done) done(j); else if (j.status === "failed") toast(j.error, true);
+  };
+  UP.poll = setTimeout(tick, 600);
+}
+async function upStart(path, payload, done){
+  try { const r = await api(path, {json:payload}); upWatch(r.job, done); }
+  catch(e){ if (e.message !== "401") toast(e.message, true); }
+}
+function upPreview(phase){
+  $("upPlanCard").hidden = false; $("upPlanCard").innerHTML = `<div class="loading"><span class="spinner"></span> Building the preview for <b>${esc(phase)}</b>. The importer fingerprints the whole IRBS schema first, which can take a few minutes. Follow it in the log below.</div>`;
+  upStart("api/admin/preview", {target:UP.target, batch:UP.batch, phase}, j => {
+    if (j.status !== "done"){ $("upPlanCard").innerHTML = `<div class="note" style="border-color:var(--err)"><b>Preview stopped:</b> ${esc(j.error)}</div>`; return; }
+    UP.plan = {...j.result, job:j.id, kind:"phase"}; upRenderPlan();
+  });
+}
+function upRetryPreview(source){
+  $("upPlanCard").hidden = false; $("upPlanCard").innerHTML = `<div class="loading"><span class="spinner"></span> Checking the database, then building the retry preview for <b>${esc(source)}</b>…</div>`;
+  upStart("api/admin/retry/preview", {target:UP.target, batch:UP.batch, source}, j => {
+    if (j.status !== "done"){ $("upPlanCard").innerHTML = `<div class="note" style="border-color:var(--err)"><b>Retry preview stopped:</b> ${esc(j.error)}</div>`; return; }
+    UP.plan = {...j.result, job:j.id, kind:"retry"}; upRenderPlan();
+  });
+}
+function upRenderPlan(){
+  const pl = UP.plan, card = $("upPlanCard"), prod = pl.target.environment === "production";
+  card.hidden = false;
+  let body = "";
+  if (pl.install) body = `<p>Creates the import tables. Migration SHA-256 <code>${esc(pl.install.migration_sha256)}</code>.</p><details class="help"><summary>SQL that will run</summary><pre class="console">${esc(pl.install.sql)}</pre></details>`;
+  else if (pl.raw) body = `<p>Copies <b>${fmt(Object.values(pl.raw.tables).reduce((a,b) => a+b, 0))}</b> rows from ${Object.keys(pl.raw.tables).length} tables into <code>raw_ac.platform_row</code>.</p>
+      <div class="tbl-wrap" style="max-height:260px"><table><thead><tr><th>Access table</th><th class="num">Rows</th></tr></thead><tbody>${Object.entries(pl.raw.tables).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}</tbody></table></div>`;
+  else {
+    const D = ["CANDIDATE","SKIP","HOLD","REJECT","ARCHIVE"];
+    body = `<div class="tbl-wrap"><table><thead><tr><th>Access table</th>${D.map(d => `<th class="num">${d}</th>`).join("")}</tr></thead><tbody>${
+        Object.entries(pl.summary).map(([s,c]) => `<tr><td>${esc(s)}</td>${D.map(d => `<td class="num">${c[d] ? (d === "CANDIDATE" ? `<b>${fmt(c[d])}</b>` : fmt(c[d])) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="fine" style="margin:6px 0 0">CANDIDATE = the loader will validate and insert; SKIP = already loaded, unchanged; HOLD / REJECT / ARCHIVE = logged for review, not inserted.</p>
+      ${pl.reasons.filter(r => r.disposition !== "SKIP").length ? `<h4 style="margin:12px 0 4px">Reasons</h4><div class="tbl-wrap" style="max-height:240px"><table><thead><tr><th>Access table</th><th>Decision</th><th>Reason</th><th class="num">Rows</th></tr></thead><tbody>${
+        pl.reasons.filter(r => r.disposition !== "SKIP").map(r => `<tr><td>${esc(r.source)}</td><td>${esc(r.disposition)}</td><td class="wrap">${esc(r.reason)}</td><td class="num">${fmt(r.rows)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${pl.rows.length ? `<details class="help"><summary>Row by row (${fmt(pl.rows.length)} rows that aren't SKIP)</summary><div class="tbl-wrap" style="max-height:300px;margin-top:6px"><table><thead><tr><th>Access table</th><th class="num">Row</th><th>ID</th><th>Decision</th><th>Reason</th></tr></thead><tbody>${
+        pl.rows.map(r => `<tr><td>${esc(r.source)}</td><td class="num">${r.row_number}</td><td>${esc(r.source_id ?? "")}</td><td>${esc(r.disposition)}</td><td class="wrap">${esc(r.reason)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
+  }
+  const nothing = pl.candidates === 0 && !pl.install && !pl.raw;
+  card.innerHTML = `<div class="toolbar" style="margin:0 0 8px"><h2 style="margin:0">${pl.kind === "retry" ? "Retry preview" : "Preview"}: ${esc(pl.phase)}</h2>
+      <span><a class="btn sm" href="api/admin/job/${pl.job}/full">Download full preview (JSON)</a></span></div>
+    ${pl.note ? `<div class="note">${esc(pl.note)}</div>` : ""}${body}
+    ${nothing && pl.kind === "retry" ? `<div class="note">No eligible unmapped rows. Nothing to apply.</div>` :
+    `<div class="approve ${prod ? "prod" : ""}">
+      <b>Approve this ${pl.kind === "retry" ? "retry" : "phase"} on ${esc(pl.target.database)}</b> ${envChip(pl.target.environment)}
+      <div class="fine" style="margin-top:4px">Approval is bound to this exact plan: <span class="phrase">${esc(pl.approval_phrase)}</span>If the file, the code, the schema or the data changed since this preview, the importer refuses and you preview again.${nothing ? " This phase has no CANDIDATE rows; approving records the holds/rejects and marks the phase done." : ""}</div>
+      <div class="row2"><label class="f">Type APPLY<input id="upConfirm" autocomplete="off" placeholder="APPLY"></label>
+        ${prod ? `<label class="f">Type the database name<input id="upConfirmDb" autocomplete="off" placeholder="${esc(pl.target.database)}"></label>` : ""}
+        <button class="btn ${prod ? "danger" : "primary"}" type="button" id="upApply">Approve and write</button>
+        <button class="btn" type="button" id="upCancel">Cancel</button></div>
+    </div>`}
+    <div id="upResult"></div>`;
+  if ($("upCancel")) $("upCancel").onclick = () => { UP.plan = null; card.hidden = true; };
+  if ($("upApply")) $("upApply").onclick = () => {
+    const c = $("upConfirm").value.trim(), db = $("upConfirmDb") ? $("upConfirmDb").value.trim() : null;
+    if (c.toUpperCase() !== "APPLY"){ $("upConfirm").focus(); toast("Type APPLY to approve.", true); return; }
+    if (prod && db !== pl.target.database){ $("upConfirmDb").focus(); toast("Type the database name exactly.", true); return; }
+    $("upApply").disabled = true;
+    const path = pl.kind === "retry" ? "api/admin/retry/apply" : "api/admin/apply";
+    upStart(path, {plan_id:pl.plan_id, confirm:c, confirm_database:db}, j => {
+      if (j.status !== "done"){ $("upResult").innerHTML = `<div class="note" style="border-color:var(--err)"><b>Not written:</b> ${esc(j.error)}<br><span class="fine">A failed phase rolls back completely; earlier phases stay committed.</span></div>`; if ($("upApply")) $("upApply").disabled = false; return; }
+      upShowResult(j); upLoadOverview(); upLoadPhases();
+      if (typeof qaInit === "function" && loaded.quality){ qaInit(true); qaSrcLoad(true); }
+    });
+  };
+}
+function upShowResult(j){
+  const r = j.result, card = $("upPlanCard");
+  const L = r.loader ? Object.entries(r.loader).filter(([,v]) => typeof v !== "object").map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") : "";
+  card.innerHTML = `<div class="toolbar" style="margin:0 0 8px"><h2 style="margin:0">Committed: ${esc(r.committed)}</h2><a class="btn sm" href="api/admin/job/${j.id}/full">Download result (JSON)</a></div>
+    <div class="note" style="border-color:var(--ok)">Approved by <b>${esc(r.approved_by)}</b> on ${esc(r.target.database)}. Saved to <code>${esc(r.file || "")}</code>.</div>
+    ${r.reconciliation ? `<dl class="kv">${Object.entries(r.reconciliation).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${fmt(v)}</dd>`).join("")}</dl>` : ""}
+    ${L ? `<h4 style="margin:10px 0 2px">Loader</h4><dl class="kv">${L}</dl>` : ""}
+    ${r.rejects_count || r.quality_issues_count ? `<div class="fine" style="margin-top:6px">${fmt(r.rejects_count || 0)} reject${r.rejects_count === 1 ? "" : "s"} and ${fmt(r.quality_issues_count || 0)} quality issue${r.quality_issues_count === 1 ? "" : "s"} logged; they are in the Data quality tab.</div>` : ""}
+    ${r.after_passed !== undefined ? `<div class="note" style="border-color:${r.after_passed ? "var(--ok)" : "var(--err)"}">Checks after the retry: ${r.after_passed ? "all passed" : "<b>some failed</b>: " + esc(r.after_checks.map(c => c.check).join(", "))}</div>` : ""}
+    ${UP.mode === "IMPORT" ? `<div style="margin-top:10px"><button class="btn primary" type="button" id="upNext">Preview the next phase</button></div>` : ""}`;
+  UP.plan = null;
+  if ($("upNext")) $("upNext").onclick = async () => { await upLoadPhases(); if (UP.phases.next) upPreview(UP.phases.next); else { card.innerHTML = `<div class="note" style="border-color:var(--ok)"><b>All phases are done for this batch.</b> Review the holds and rejects below, then run <i>Review</i> for the final checks.</div>`; } };
+}
+function upReview(){
+  $("upPlanCard").hidden = false; $("upPlanCard").innerHTML = `<div class="loading"><span class="spinner"></span> Running the read-only checks…</div>`;
+  upStart("api/admin/review", {target:UP.target, batch:UP.batch}, j => {
+    const card = $("upPlanCard");
+    if (j.status !== "done"){ card.innerHTML = `<div class="note" style="border-color:var(--err)"><b>Review stopped:</b> ${esc(j.error)}</div>`; return; }
+    const v = j.result.validation, checks = [...v.checks].sort((a,b) => a.passed - b.passed);
+    card.innerHTML = `<div class="toolbar" style="margin:0 0 8px"><h2 style="margin:0">Review: ${v.passed ? `<span class="chip c-ok">All ${checks.length} checks passed</span>` : `<span class="chip c-err">${checks.filter(c => !c.passed).length} of ${checks.length} checks failed</span>`}</h2>
+        <a class="btn sm" href="api/admin/job/${j.id}/full">Download report (JSON)</a></div>
+      <p class="fine">Read-only: no database writes were made. Saved to <code>${esc(j.result.file)}</code>.</p>
+      <div class="tbl-wrap" style="max-height:360px"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>${
+        checks.map(c => `<tr><td>${esc(c.check)}</td><td>${c.passed ? `<span class="chip c-ok">passed</span>` : `<span class="chip c-err">failed</span>`}</td><td class="wrap"><code>${esc(JSON.stringify(c.detail)).slice(0, 300)}</code></td></tr>`).join("")}</tbody></table></div>
+      ${v.sources ? `<h4 style="margin:12px 0 4px">By Access table</h4><div class="tbl-wrap"><table><thead><tr><th>Access table</th><th class="num">Linked to master</th><th class="num">Not linked</th></tr></thead><tbody>${
+        Object.entries(v.sources).map(([s,x]) => `<tr><td>${esc(s)}</td><td class="num">${fmt(x.mapped_source_rows)}</td><td class="num">${fmt(x.unmapped_source_rows)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${(v.limitations || []).map(l => `<div class="fine" style="margin-top:6px">Limitation: ${esc(l)}</div>`).join("")}`;
+  });
+}
 
 // ---------- start ----------
 (async () => {

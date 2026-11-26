@@ -48,11 +48,13 @@ HERE = Path(__file__).resolve().parent
 SHARED = HERE if (HERE / "portal_core.py").exists() else HERE.parent
 sys.path.insert(0, str(SHARED))
 
-from portal_core import (COMMON_COLS, DATASETS, DEFAULT_DATABASE, DEFAULT_SERVER, REASONS,  # noqa: E402
-                         STATUS_LABELS, _val, connect, pack_dataset, read_view)
+from portal_core import (ACCESS_ARCHIVE, ACCESS_SOURCES, COMMON_COLS, DATASETS, DEFAULT_DATABASE,  # noqa: E402
+                         DEFAULT_SERVER, DISPOSITIONS, FIELD_MAPS, REASONS, SOURCE_DATABASE, STATUS_LABELS,
+                         TABLE_DOCS, _val, connect, pack_dataset, read_view, source_status)
 import chat  # noqa: E402  (Ask IRBS chatbot - local Ollama)
+import import_service  # noqa: E402  (Data upload tab - wraps IRBS_Import_Readable.py)
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.4.0"
 STARTED = time.time()
 
 
@@ -94,6 +96,54 @@ class Config:
     LOG_LEVEL = os.environ.get("IRBS_LOG_LEVEL", "INFO").upper()
     MAX_REQUEST_BYTES = 2 * 1024 * 1024
     COOKIE = "irbs_hub_session"
+    # Explore map basemap: "usgs" (USGS National Map topo + imagery, public domain), "osm", "none",
+    # or your own tile URL with {z}/{x}/{y}. The tile host is added to the Content-Security-Policy.
+    MAP_TILES = os.environ.get("IRBS_MAP_TILES", "usgs").strip()
+    # Data upload tab: only these SQL logins see it (comma-separated, case-insensitive). Empty = nobody.
+    ADMIN_LOGINS = {x.strip().casefold() for x in os.environ.get("IRBS_ADMIN_LOGINS", "").split(",") if x.strip()}
+    IMPORT_MAX_BYTES = _int_env("IRBS_IMPORT_MAX_MB", 1024, 10, 4096) * 1024 * 1024
+    IMPORT_TEST_SERVER = os.environ.get("IRBS_IMPORT_TEST_SERVER", "localhost").strip()
+    IMPORT_TEST_DATABASE = os.environ.get("IRBS_IMPORT_TEST_DATABASE", "").strip()
+    IMPORT_TEST_TRUSTED = _bool_env("IRBS_IMPORT_TEST_TRUSTED", False)  # Windows login for the test database
+    IMPORT_REPORTS = Path(os.environ.get("IRBS_IMPORT_REPORTS", "") or (SHARED / "IRBS_reports"))
+
+
+MAP_PRESETS = {
+    "usgs": [
+        {"name": "USGS topo", "max_zoom": 16,
+         "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",
+         "attribution": "Basemap: USGS The National Map"},
+        {"name": "USGS imagery", "max_zoom": 16,
+         "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",
+         "attribution": "Imagery: USGS The National Map"},
+    ],
+    "osm": [
+        {"name": "OpenStreetMap", "max_zoom": 18, "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+         "attribution": "&copy; OpenStreetMap contributors"},
+    ],
+    "none": [],
+}
+
+
+def map_layers(setting: str) -> list[dict]:
+    """Basemap layers for the Explore map. A custom value must be an https tile URL template."""
+    key = (setting or "usgs").lower()
+    if key in MAP_PRESETS:
+        return MAP_PRESETS[key]
+    if setting.startswith("https://") and "{z}" in setting and not re.search(r"[\s'\"<>;]", setting):
+        return [{"name": "Basemap", "max_zoom": 18, "url": setting, "attribution": ""}]
+    logging.getLogger("irbs").warning("IRBS_MAP_TILES=%r is not usable; the map will have no basemap", setting)
+    return []
+
+
+def tile_origins(layers: list[dict]) -> list[str]:
+    out = []
+    for layer in layers:
+        u = urlparse(layer["url"].replace("{s}", "a"))
+        origin = f"{u.scheme}://{u.netloc}"
+        if origin not in out:
+            out.append(origin)
+    return out
 
 
 # ---------------------------------------------------------------------
@@ -155,6 +205,31 @@ def rows(cur) -> list[dict]:
 # ---------------------------------------------------------------------
 # Database access (one connection per request, with the session's login)
 # ---------------------------------------------------------------------
+# Same as irbs.vw_etl_source_table_coverage (sql/50); used when the view isn't installed yet.
+COVERAGE_SQL = """
+WITH latest AS (SELECT TOP (1) batch_id, source_name, created_at, created_by, source_manifest
+                FROM raw_ac.platform_batch ORDER BY created_at DESC),
+agg AS (SELECT r.source_table, COUNT_BIG(*) AS source_rows,
+               SUM(CASE WHEN s.disposition = 'CANDIDATE' THEN 1 ELSE 0 END) AS candidate_rows,
+               SUM(CASE WHEN s.disposition = 'SKIP' THEN 1 ELSE 0 END) AS skip_rows,
+               SUM(CASE WHEN s.disposition = 'HOLD' THEN 1 ELSE 0 END) AS hold_rows,
+               SUM(CASE WHEN s.disposition = 'REJECT' THEN 1 ELSE 0 END) AS reject_rows,
+               SUM(CASE WHEN s.disposition = 'ARCHIVE' THEN 1 ELSE 0 END) AS archive_rows,
+               SUM(CASE WHEN s.row_number IS NULL THEN 1 ELSE 0 END) AS unstaged_rows,
+               MAX(CASE WHEN s.disposition IN ('HOLD', 'ARCHIVE', 'REJECT') THEN s.reason END) AS example_reason
+        FROM latest l JOIN raw_ac.platform_row r ON r.batch_id = l.batch_id
+        LEFT JOIN stg.platform_row s ON s.batch_id = r.batch_id AND s.source_table = r.source_table
+                                    AND s.row_number = r.row_number
+        GROUP BY r.source_table)
+SELECT l.batch_id, l.source_name, l.created_at AS batch_created_at, l.created_by AS batch_created_by,
+       j.[key] AS source_table, ISNULL(a.source_rows, 0) AS source_rows, ISNULL(a.candidate_rows, 0) AS candidate_rows,
+       ISNULL(a.skip_rows, 0) AS skip_rows, ISNULL(a.hold_rows, 0) AS hold_rows, ISNULL(a.reject_rows, 0) AS reject_rows,
+       ISNULL(a.archive_rows, 0) AS archive_rows, ISNULL(a.unstaged_rows, 0) AS unstaged_rows, a.example_reason
+FROM latest l CROSS APPLY OPENJSON(l.source_manifest) j
+LEFT JOIN agg a ON a.source_table = j.[key]
+"""
+
+
 class Repo:
     def __init__(self, user: str, password: str):
         self.user, self.password = user, password
@@ -275,6 +350,124 @@ class Repo:
                     "@priority=?, @assigned_to=?, @decision=?, @resolution_notes=?",
                     json.dumps(list(keys)), status, by, priority, assigned_to, decision, notes)
         return int(r[0]["reviews_written"]) if r else 0
+
+    # ---- Access tables vs master database (Data quality) ----
+    def source_coverage(self) -> dict:
+        """Tables in the latest imported Access file, with what happened to their rows."""
+        try:
+            tables = self._q("SELECT * FROM irbs.vw_etl_source_table_coverage")
+        except Exception as exc:
+            if not is_db_error(exc):
+                raise
+            try:  # views from sql/50 not installed yet: same query on the base tables (needs read access to them)
+                tables = self._q(COVERAGE_SQL)
+            except Exception as exc2:
+                if not is_db_error(exc2):
+                    raise
+                return {"available": False, "reason": sql_message(exc2), "tables": []}
+        try:
+            mapped = self._q("SELECT source_table, target_table, mapped_source_rows FROM irbs.vw_etl_source_mapping_counts "
+                             "WHERE source_database = ?", SOURCE_DATABASE)
+        except Exception:
+            try:
+                mapped = self._q("SELECT source_table, target_table, COUNT(DISTINCT source_record_id) AS mapped_source_rows "
+                                 "FROM irbs.source_record_map WHERE source_database = ? GROUP BY source_table, target_table",
+                                 SOURCE_DATABASE)
+            except Exception:
+                mapped = None
+        return {"available": True, "tables": tables, "mapped": mapped}
+
+    # ---- Database guide ----
+    def guide_tables(self) -> list[dict]:
+        cols = self._q("""
+            SELECT c.TABLE_SCHEMA AS s, c.TABLE_NAME AS t, t.TABLE_TYPE AS kind, c.COLUMN_NAME AS col, c.DATA_TYPE AS type,
+                   c.IS_NULLABLE AS nullable, c.ORDINAL_POSITION AS pos
+            FROM INFORMATION_SCHEMA.COLUMNS c
+            JOIN INFORMATION_SCHEMA.TABLES t ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME
+            WHERE c.TABLE_SCHEMA IN ('irbs', 'entry', 'raw_ac', 'stg')
+            ORDER BY c.TABLE_SCHEMA, c.TABLE_NAME, c.ORDINAL_POSITION""")
+        try:
+            counts = {(r["s"], r["t"]): r["n"] for r in self._q("""
+                SELECT SCHEMA_NAME(o.schema_id) AS s, o.name AS t, SUM(p.rows) AS n
+                FROM sys.objects o JOIN sys.partitions p ON p.object_id = o.object_id AND p.index_id IN (0, 1)
+                WHERE o.type = 'U' AND SCHEMA_NAME(o.schema_id) IN ('irbs', 'entry', 'raw_ac', 'stg')
+                GROUP BY o.schema_id, o.name""")}
+        except Exception:
+            counts = {}
+        out: dict[str, dict] = {}
+        for r in cols:
+            name = f"{r['s']}.{r['t']}"
+            e = out.setdefault(name, {"name": name, "schema": r["s"], "kind": "view" if "VIEW" in r["kind"] else "table",
+                                      "rows": counts.get((r["s"], r["t"])), "columns": []})
+            e["columns"].append([r["col"], r["type"], r["nullable"] == "YES"])
+        return list(out.values())
+
+    def _parse_payload(self, payload):
+        try:
+            d = json.loads(payload)
+        except Exception:
+            return payload
+        return {k: (v.get("value") if isinstance(v, dict) and "$type" in v else v) for k, v in d.items()} \
+            if isinstance(d, dict) else d
+
+    def trace_source(self, access_table: str, source_id: str) -> dict:
+        src = next((x for x in ACCESS_SOURCES if x["access"] == access_table), None)
+        logical = src["logical"] if src else access_table
+        out = {"access_table": access_table, "logical": logical, "source_id": source_id, "status": source_status(access_table),
+               "lineage": [], "rejects": [], "quality": [], "staging": [], "baseline": None, "errors": []}
+
+        def attempt(key, sql, *params, post=None):
+            try:
+                r = self._q(sql, *params)
+                out[key] = post(r) if post else r
+            except Exception as exc:
+                if not is_db_error(exc):
+                    raise
+                out["errors"].append(f"{key}: {sql_message(exc)}")
+
+        attempt("lineage", "SELECT target_table, target_record_id, resolution_type, source_business_key, notes "
+                           "FROM irbs.source_record_map WHERE source_database = ? AND source_table = ? AND source_record_id = ? "
+                           "ORDER BY target_table", SOURCE_DATABASE, logical, source_id)
+        attempt("rejects", "SELECT r.etl_run_id, x.phase, r.error_code, r.error_message FROM irbs.etl_reject r "
+                           "LEFT JOIN irbs.etl_run x ON x.etl_run_id = r.etl_run_id "
+                           "WHERE r.source_table IN (?, ?) AND r.source_record_id = ? ORDER BY r.etl_run_id DESC",
+                logical, access_table, source_id)
+        attempt("quality", "SELECT q.etl_run_id, q.severity, q.issue_code, q.issue_message FROM irbs.etl_quality_issue q "
+                           "WHERE q.source_table IN (?, ?) AND q.source_record_id = ? ORDER BY q.etl_run_id DESC",
+                logical, access_table, source_id)
+        attempt("staging", "SELECT TOP (5) s.batch_id, b.source_name, b.created_at, s.row_number, s.disposition, s.reason, r.payload "
+                           "FROM stg.platform_row s JOIN raw_ac.platform_batch b ON b.batch_id = s.batch_id "
+                           "JOIN raw_ac.platform_row r ON r.batch_id = s.batch_id AND r.source_table = s.source_table "
+                           "AND r.row_number = s.row_number WHERE s.source_table = ? AND s.source_id = ? "
+                           "ORDER BY b.created_at DESC", access_table, source_id,
+                post=lambda rs: [{**{k: v for k, v in x.items() if k != "payload"}, "payload": self._parse_payload(x["payload"])}
+                                 for x in rs])
+        if src and src.get("baseline"):
+            attempt("baseline", f"SELECT TOP (1) * FROM raw_ac.[{src['baseline']}] WHERE CAST(ID AS nvarchar(150)) = ?",
+                    source_id, post=lambda rs: {k: v for k, v in rs[0].items() if not k.startswith("__")} if rs else None)
+        return out
+
+    def master_record(self, table: str, record_id: int) -> dict:
+        pk = self._q("""
+            SELECT k.COLUMN_NAME AS col FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS c
+            JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE k ON k.CONSTRAINT_NAME = c.CONSTRAINT_NAME
+             AND k.TABLE_SCHEMA = c.TABLE_SCHEMA AND k.TABLE_NAME = c.TABLE_NAME
+            WHERE c.CONSTRAINT_TYPE = 'PRIMARY KEY' AND c.TABLE_SCHEMA = 'irbs' AND c.TABLE_NAME = ?""", table)
+        if len(pk) != 1:
+            raise AppError("That table has no single-column primary key, or your login can't see it.")
+        col = pk[0]["col"]
+        if not re.fullmatch(r"[A-Za-z0-9_]+", col):
+            raise AppError("Unexpected key column.")
+        rec = self._q(f"SELECT * FROM irbs.[{table}] WHERE [{col}] = ?", record_id)
+        lineage = []
+        try:
+            lineage = self._q("SELECT source_database, source_table, source_record_id, resolution_type "
+                              "FROM irbs.source_record_map WHERE target_table = ? AND target_record_id = ? "
+                              "ORDER BY source_table, source_record_id", table, record_id)
+        except Exception as exc:
+            if not is_db_error(exc):
+                raise
+        return {"table": table, "key": col, "id": record_id, "record": rec[0] if rec else None, "sources": lineage}
 
     # ---- data entry ----
     def lookups(self) -> dict:
@@ -507,10 +700,19 @@ if Config.TRUST_PROXY:
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 
+MAP_LAYERS = map_layers(Config.MAP_TILES)
+
+
 def _page() -> str:
+    """hub.html with the libraries inlined (no requests to outside script hosts)."""
     tpl = (SHARED / "hub.html").read_text(encoding="utf-8")
-    lib = (SHARED / "xlsx.mini.min.js").read_text(encoding="utf-8")
-    return (tpl.replace("/*__XLSX_LIB__*/", lib.replace("</script", "<\\/script"))
+    js = lambda name: (SHARED / name).read_text(encoding="utf-8").replace("</script", "<\\/script")  # noqa: E731
+    css = (SHARED / "leaflet.css").read_text(encoding="utf-8").replace("</style", "<\\/style")
+    cfg = json.dumps({"layers": MAP_LAYERS}).replace("</", "<\\/")
+    return (tpl.replace("/*__XLSX_LIB__*/", js("xlsx.mini.min.js"))
+               .replace("/*__LEAFLET_JS__*/", js("leaflet.min.js"))
+               .replace("/*__LEAFLET_CSS__*/", css)
+               .replace("/*__MAP_CFG__*/null", cfg)
                .replace("__APP_VERSION__", APP_VERSION))
 
 
@@ -536,6 +738,11 @@ def _app_error(e: AppError):
     return jsonify({"error": str(e)}), e.code
 
 
+@app.errorhandler(import_service.ServiceError)
+def _service_error(e):
+    return jsonify({"error": str(e)}), e.code
+
+
 @app.errorhandler(HTTPException)
 def _http_error(e: HTTPException):
     msg = {413: "The request is too large.", 404: "Not found.", 405: "Not allowed."}.get(e.code, e.description)
@@ -554,8 +761,10 @@ def _any_error(e: Exception):
                              "Please tell the administrator.", "ref": g.get("req_id")}), 500
 
 
+# The only outside host the page may contact is the map tile server (images only).
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-       "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; "
+       f"img-src 'self' data: blob: {' '.join(tile_origins(MAP_LAYERS))}".rstrip() + "; "
+       "connect-src 'self'; font-src 'self' data:; object-src 'none'; "
        "base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
 
 
@@ -685,7 +894,8 @@ def logout():
 def me():
     s = session_or_401()
     info = s["repo"].me()
-    info.update({"server": Config.SERVER, "database": Config.DATABASE, "user": s["user"], "version": APP_VERSION})
+    info.update({"server": Config.SERVER, "database": Config.DATABASE, "user": s["user"], "version": APP_VERSION,
+                 "can_admin": is_admin(s)})
     return jsonify(info)
 
 
@@ -944,6 +1154,237 @@ def ask():
                time.time() - t0, " ".join(sql.split())[:500])
     return jsonify({"answer": answer, "interpretation": interp, "sql": sql, "columns": cols, "rows": rows_,
                     "truncated": truncated, "seconds": round(time.time() - t0, 1), "model": chat.CHAT_MODEL})
+
+
+# ---------------------------------------------------------------------
+# Data quality: Access tables that are not in the master database
+# ---------------------------------------------------------------------
+@app.get("/api/qa/source_tables")
+def qa_source_tables():
+    s = session_or_401()
+    cached = s.get("coverage")  # per person: what a login can read differs (raw_ac / stg may be admin-only)
+    if not cached or time.time() - cached[0] > Config.CACHE_SECONDS or request.args.get("refresh") == "1":
+        cached = (time.time(), s["repo"].source_coverage())
+        s["coverage"] = cached
+    data = cached[1]
+    mapped = {}
+    for m in data.get("mapped") or []:
+        mapped[(m["source_table"], m["target_table"])] = int(m["mapped_source_rows"] or 0)
+    tables, batch = [], None
+    for r in data["tables"]:
+        st = source_status(r["source_table"])
+        batch = batch or {"batch_id": r["batch_id"], "source_name": r["source_name"],
+                          "created_at": str(r["batch_created_at"])[:19], "created_by": r["batch_created_by"]}
+        t = {"access_table": r["source_table"], **st, **{k: int(r[k] or 0) for k in (
+            "source_rows", "candidate_rows", "skip_rows", "hold_rows", "reject_rows", "archive_rows", "unstaged_rows")},
+             "example_reason": r.get("example_reason")}
+        if st["status"] == "LOADED" and data.get("mapped") is not None:
+            t["mapped_rows"] = mapped.get((st["logical"], st["target"]), 0)
+        tables.append(t)
+    if not data["available"]:  # no imported batch readable: list what we know from the importer's rules
+        tables = [{"access_table": n, **source_status(n), "source_rows": None} for n in ACCESS_ARCHIVE]
+    order = {"UNKNOWN": 0, "ARCHIVE": 1, "LOOKUP": 2, "LOADED": 3}
+    tables.sort(key=lambda t: (order[t["status"]], t["access_table"].casefold()))
+    return jsonify({"available": data["available"], "reason": data.get("reason"), "batch": batch, "tables": tables})
+
+
+# ---------------------------------------------------------------------
+# Database guide
+# ---------------------------------------------------------------------
+@app.get("/api/guide")
+def guide():
+    session_or_401()
+    return jsonify({"sources": [{**x, "status": "LOADED", "fields": FIELD_MAPS.get(x["access"], [])} for x in ACCESS_SOURCES],
+                    "archive": [{"access": k, "note": v} for k, v in ACCESS_ARCHIVE.items()],
+                    "tables": TABLE_DOCS, "dispositions": DISPOSITIONS, "source_database": SOURCE_DATABASE,
+                    "datasets": [{"key": d["key"], "view": d["view"], "title": d["title"], "replaces": d["replaces"],
+                                  "description": d["description"]} for d in DATASETS]})
+
+
+@app.get("/api/guide/tables")
+def guide_tables():
+    s = session_or_401()
+    cached = s.get("guide_tables")
+    if not cached or time.time() - cached[0] > 600 or request.args.get("refresh") == "1":
+        cached = (time.time(), s["repo"].guide_tables())  # per person: each login sees only what it may read
+        s["guide_tables"] = cached
+    return jsonify({"tables": cached[1], "docs": TABLE_DOCS})
+
+
+@app.get("/api/guide/trace")
+def guide_trace():
+    s = session_or_401()
+    table, sid = clean(request.args.get("table"), 150), clean(request.args.get("id"), 150)
+    if not table or not sid:
+        raise AppError("Choose an Access table and type its ID.")
+    return jsonify(s["repo"].trace_source(table, sid))
+
+
+@app.get("/api/guide/record")
+def guide_record():
+    s = session_or_401()
+    table, rid = clean(request.args.get("table"), 128) or "", request.args.get("id", "")
+    if not re.fullmatch(r"[A-Za-z0-9_]{1,128}", table) or not rid.isdigit():
+        raise AppError("Choose a master table and type a numeric ID.")
+    return jsonify(s["repo"].master_record(table, int(rid)))
+
+
+# ---------------------------------------------------------------------
+# Data upload (admins only): the verified Access importer, phase by phase
+# ---------------------------------------------------------------------
+importer_svc = import_service.ImportService(
+    Config.SERVER, Config.DATABASE, DEFAULT_DATABASE,
+    os.environ.get("IRBS_SQL_TRUST_SERVER_CERTIFICATE", "yes").strip().lower() in ("1", "yes", "true"),
+    Config.IMPORT_TEST_SERVER, Config.IMPORT_TEST_DATABASE, Config.IMPORT_TEST_TRUSTED, Config.IMPORT_REPORTS)
+importer_svc.after_write = cache.clear  # a committed phase changes the data: drop shared caches
+BATCH_RE = re.compile(r"[0-9a-f]{64}")
+PHASE_RE = re.compile(r"(install|raw|stage|final:[^\x00-\x1f]{1,150})")
+
+
+def is_admin(s: dict) -> bool:
+    return s["user"].casefold() in Config.ADMIN_LOGINS
+
+
+def admin_or_403() -> dict:
+    s = session_or_401()
+    if not is_admin(s):
+        audit.warning("admin DENIED user=%s path=%s", s["user"], request.path)
+        raise AppError("The Data upload tab is only for the database administrators.", 403)
+    return s
+
+
+def _batch(v) -> str:
+    v = (v or "").strip().lower()
+    if not BATCH_RE.fullmatch(v):
+        raise AppError("Invalid batch id.")
+    return v
+
+
+def _target(v) -> str:
+    return importer_svc.target(v or "main")["id"]
+
+
+@app.get("/api/admin/status")
+def admin_status():
+    admin_or_403()
+    return jsonify({**importer_svc.status(), "max_upload_mb": Config.IMPORT_MAX_BYTES // (1024 * 1024),
+                    "admins": sorted(Config.ADMIN_LOGINS)})
+
+
+@app.get("/api/admin/overview")
+def admin_overview():
+    s = admin_or_403()
+    return jsonify(importer_svc.overview(_target(request.args.get("target")), s["user"], s["repo"].password))
+
+
+@app.get("/api/admin/issue_rows")
+def admin_issue_rows():
+    s = admin_or_403()
+    source, reason = clean(request.args.get("source"), 150), clean(request.args.get("reason"), 1000)
+    if not source or not reason:
+        raise AppError("Choose a source table and reason.")
+    return jsonify({"rows": importer_svc.issue_rows(_target(request.args.get("target")), s["user"],
+                                                    s["repo"].password, source, reason)})
+
+
+@app.post("/api/admin/upload")
+def admin_upload():
+    s = admin_or_403()
+    request.max_content_length = Config.IMPORT_MAX_BYTES  # this route only; everything else keeps the 2 MB cap
+    f = request.files.get("file")
+    if not f or not f.filename:
+        raise AppError("Choose an Access file to upload.")
+    job = importer_svc.read_upload(s["user"], f.filename, f.save)
+    audit.info("import upload user=%s file=%r", s["user"], f.filename)
+    return jsonify({"job": job.to_dict()})
+
+
+@app.get("/api/admin/phases")
+def admin_phases():
+    s = admin_or_403()
+    return jsonify(importer_svc.phases(_target(request.args.get("target")), _batch(request.args.get("batch")),
+                                       s["user"], s["repo"].password))
+
+
+@app.post("/api/admin/preview")
+def admin_preview():
+    s = admin_or_403()
+    b = body()
+    phase = clean(b.get("phase"), 160) or ""
+    if not PHASE_RE.fullmatch(phase):
+        raise AppError("Invalid phase.")
+    job = importer_svc.preview(_target(b.get("target")), _batch(b.get("batch")), phase, s["user"], s["repo"].password)
+    return jsonify({"job": job.to_dict()})
+
+
+@app.post("/api/admin/apply")
+def admin_apply():
+    s = admin_or_403()
+    b = body()
+    job = importer_svc.apply(clean(b.get("plan_id"), 40) or "", s["user"], s["repo"].password,
+                             clean(b.get("confirm"), 20) or "", clean(b.get("confirm_database"), 128))
+    audit.info("import APPLY requested user=%s job=%s", s["user"], job.id)
+    return jsonify({"job": job.to_dict()})
+
+
+@app.post("/api/admin/review")
+def admin_review():
+    s = admin_or_403()
+    b = body()
+    job = importer_svc.review(_target(b.get("target")), _batch(b.get("batch")), s["user"], s["repo"].password)
+    return jsonify({"job": job.to_dict()})
+
+
+@app.post("/api/admin/retry/preview")
+def admin_retry_preview():
+    s = admin_or_403()
+    b = body()
+    source = clean(b.get("source"), 150) or ""
+    job = importer_svc.retry_preview(_target(b.get("target")), _batch(b.get("batch")), source, s["user"],
+                                     s["repo"].password)
+    return jsonify({"job": job.to_dict()})
+
+
+@app.post("/api/admin/retry/apply")
+def admin_retry_apply():
+    s = admin_or_403()
+    b = body()
+    job = importer_svc.retry_apply(clean(b.get("plan_id"), 40) or "", s["user"], s["repo"].password,
+                                   clean(b.get("confirm"), 20) or "")
+    audit.info("import RETRY APPLY requested user=%s job=%s", s["user"], job.id)
+    return jsonify({"job": job.to_dict()})
+
+
+@app.get("/api/admin/job/<jid>")
+def admin_job(jid: str):
+    admin_or_403()
+    since = request.args.get("since", "0")
+    job = importer_svc.job(jid)
+    return jsonify(job.to_dict(int(since) if since.isdigit() else 0))
+
+
+def _json_download(obj, name: str):
+    imp = import_service.importer()
+    resp = Response(imp.importer_dumps(obj), mimetype="application/json")
+    resp.headers["Content-Disposition"] = f'attachment; filename="{name}"'
+    return resp
+
+
+@app.get("/api/admin/job/<jid>/full")
+def admin_job_full(jid: str):
+    admin_or_403()
+    job = importer_svc.job(jid)
+    if job.full is None:
+        raise AppError("This job has no report to download.", 404)
+    return _json_download(job.full, f"IRBS_{job.kind}_{(job.batch or '')[:12]}_{job.id}.json")
+
+
+@app.get("/api/admin/report")
+def admin_report():
+    s = admin_or_403()
+    batch = _batch(request.args.get("batch"))
+    return _json_download(importer_svc.report(_target(request.args.get("target")), batch, s["user"], s["repo"].password),
+                          f"IRBS_report_{batch[:12]}.json")
 
 
 log.info("IRBS Data Hub %s starting: database=%s/%s idle=%dmin cache=%dmin query_timeout=%ds proxy=%s",
