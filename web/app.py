@@ -53,8 +53,9 @@ from portal_core import (ACCESS_ARCHIVE, ACCESS_SOURCES, COMMON_COLS, DATASETS, 
                          TABLE_DOCS, _val, connect, pack_dataset, read_view, source_status)
 import chat  # noqa: E402  (Ask IRBS chatbot - local Ollama)
 import import_service  # noqa: E402  (Data upload tab - wraps IRBS_Import_Readable.py)
+import corrections  # noqa: E402  (Data upload tab - changes and corrections log)
 
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 STARTED = time.time()
 
 
@@ -739,6 +740,7 @@ def _app_error(e: AppError):
 
 
 @app.errorhandler(import_service.ServiceError)
+@app.errorhandler(corrections.CorrectionError)
 def _service_error(e):
     return jsonify({"error": str(e)}), e.code
 
@@ -1268,7 +1270,8 @@ def _target(v) -> str:
 def admin_status():
     admin_or_403()
     return jsonify({**importer_svc.status(), "max_upload_mb": Config.IMPORT_MAX_BYTES // (1024 * 1024),
-                    "admins": sorted(Config.ADMIN_LOGINS)})
+                    "admins": sorted(Config.ADMIN_LOGINS),
+                    "correction_sources": [s["access"] for s in ACCESS_SOURCES]})
 
 
 @app.get("/api/admin/overview")
@@ -1361,6 +1364,70 @@ def admin_job(jid: str):
     since = request.args.get("since", "0")
     job = importer_svc.job(jid)
     return jsonify(job.to_dict(int(since) if since.isdigit() else 0))
+
+
+# ---- changes and corrections (corrections log, sql/51_source_corrections.sql) ----
+correction_svc = corrections.CorrectionService(importer_svc)
+
+
+def _source_and_id(src: dict) -> tuple[str, str]:
+    source, sid = clean(src.get("source"), 150), clean(src.get("id"), 150)
+    if not source or not sid:
+        raise AppError("Choose an Access table and an ID.")
+    return source, sid
+
+
+def _decision_by(b: dict) -> tuple[str, str]:
+    by, reason = clean(b.get("by"), 150), clean(b.get("reason"), 2000)
+    if not by:
+        raise AppError("Enter your name.")
+    if not reason:
+        raise AppError("Say why (it is kept with the correction).")
+    return by, reason
+
+
+@app.get("/api/admin/corrections/held")
+def admin_corrections_held():
+    s = admin_or_403()
+    return jsonify(correction_svc.held(_target(request.args.get("target")), s["user"], s["repo"].password))
+
+
+@app.get("/api/admin/corrections/row")
+def admin_corrections_row():
+    s = admin_or_403()
+    source, sid = _source_and_id(request.args)
+    return jsonify(correction_svc.row(_target(request.args.get("target")), s["user"], s["repo"].password, source, sid))
+
+
+@app.post("/api/admin/corrections/fix")
+def admin_corrections_fix():
+    s = admin_or_403()
+    b = body()
+    source, sid = _source_and_id(b)
+    by, reason = _decision_by(b)
+    changes = b.get("changes")
+    if not isinstance(changes, dict) or not changes or len(changes) > 100:
+        raise AppError("Change at least one value.")
+    changes = {clean(k, 150): (None if v is None else str(v)[:4000]) for k, v in changes.items()}
+    r = correction_svc.fix(_target(b.get("target")), s["user"], s["repo"].password, source, sid, changes, reason, by,
+                           clean(b.get("confirm"), 20) or "", clean(b.get("confirm_database"), 128))
+    audit.info("correction FIX user=%s by=%s %s/%s cols=%s master=%s", s["user"], by, source, sid, r["columns"],
+               r["master_status"])
+    return jsonify(r)
+
+
+@app.post("/api/admin/corrections/decide")
+def admin_corrections_decide():
+    s = admin_or_403()
+    b = body()
+    source, sid = _source_and_id(b)
+    by, reason = _decision_by(b)
+    r = correction_svc.decide(_target(b.get("target")), s["user"], s["repo"].password, source, sid, _batch(b.get("batch")),
+                              (b.get("decision") or "").upper(), reason, by, clean(b.get("confirm"), 20) or "",
+                              clean(b.get("confirm_database"), 128))
+    audit.info("correction %s user=%s by=%s %s/%s cols=%s master=%s", r["decision"], s["user"], by, source, sid,
+               r["columns"], r["master_status"])
+    return jsonify(r)
 
 
 def _json_download(obj, name: str):

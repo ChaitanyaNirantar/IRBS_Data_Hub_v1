@@ -35,6 +35,9 @@ STATE = {"installed": False, "phases": {}, "batches": {}, "engines": []}
 
 def reset(installed=False):
     STATE.update(installed=installed, phases={}, batches={}, engines=[])
+    LOADER_CALLS.clear()
+    SITE_EVENTS.clear()
+    NET_SETS.clear()
 
 
 def importer_dumps(value):
@@ -76,6 +79,42 @@ class Conn:
 
     def __exit__(self, *a):
         return False
+
+    def begin(self):
+        return self
+
+
+# ---- used by web/corrections.py (the loaders only record what they were given) ----
+audit_SOURCE_DATABASE = "AC Master / Fish Collection"
+LOADER_CALLS: list = []
+SITE_EVENTS: dict = {}   # Site Data ID -> harvest_event_id the loader returns
+NET_SETS: dict = {}      # Net Data ID -> harvest_net_set_id the loader returns
+
+
+def site_net_normalize_scalar(value):
+    if value is None:
+        return "<NULL>"
+    if isinstance(value, float):
+        return ("%f" % value).rstrip("0").rstrip(".")
+    return str(value).strip()
+
+
+def clean_source_id_str(value):
+    return None if value is None else str(value)
+
+
+def importer_read_baseline(conn, rule, source):
+    raise AssertionError("the tests use an in-memory corrections store")
+
+
+def audit_load_one_site_event(conn, row):
+    LOADER_CALLS.append(("site", dict(row)))
+    return SITE_EVENTS[str(row["ID"])]
+
+
+def audit_load_one_net(conn, row, harvest_event_id, site_date):
+    LOADER_CALLS.append(("net", dict(row), harvest_event_id, site_date))
+    return NET_SETS[str(row["ID"])], None, None
 
 
 class Engine:
