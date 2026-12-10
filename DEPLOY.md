@@ -1,6 +1,6 @@
 # IRBS Data Hub: production deployment
 
-Version 1.4.0 (adds the Data upload and Database guide tabs). This guide covers taking the app live and keeping it running.
+Version 1.5.0 (adds *Changes and corrections* to the Data upload tab; 1.4.0 added the Data upload and Database guide tabs). This guide covers taking the app live and keeping it running.
 
 ## 1. Database (one time, in SSMS on `Illinois_River_Biological_Station`)
 
@@ -14,7 +14,8 @@ Run the scripts in this order:
 | 4 | `sql/47_create_data_entry.sql` | Creates the data-entry holding area and the approve/reject procedure |
 | 5 | `sql/48_speed_up_data_quality.sql` | Adds indexes (makes the Data quality tab fast) |
 | 6 | `sql/50_source_coverage_views.sql` | Two summary views for the Data quality section *Access tables not in the master database*. Run it after the importer's **install** phase. Grant them to readers (bottom of the script). |
-| 7 | `sql/49_roles_and_permissions.sql` | **Optional, for later.** Separates who can read, enter and approve using database roles. Until it is run, each login works with the permissions it already has. |
+| 7 | `sql/51_source_corrections.sql` | The corrections log (`irbs.source_correction`, append-only) for the Data upload section *Changes and corrections*. Run it in every database the administrators import into (production and the test database). |
+| 8 | `sql/49_roles_and_permissions.sql` | **Optional, for later.** Separates who can read, enter and approve using database roles. Until it is run, each login works with the permissions it already has. |
 
 **Accounts (when you adopt script 49):** give each person their own login. Their name then appears in the audit trail and in the decision history. For security, `irbs-posit-write` (the ETL login) should **not** be used in the app.
 
@@ -112,6 +113,16 @@ Also needs Python **3.11 or newer** and `sqlalchemy` (in `requirements.txt`). Th
 ### Databases it can write to
 - **The app's own database** (`IRBS_SQL_SERVER` / `IRBS_SQL_DATABASE`). If that is `Illinois_River_Biological_Station` it is treated as **PRODUCTION**: approving a phase needs `APPLY` **and** the database name typed.
 - **Optional test database**: set `IRBS_IMPORT_TEST_DATABASE` (and `IRBS_IMPORT_TEST_SERVER`, default `localhost`). Set `IRBS_IMPORT_TEST_TRUSTED=1` to use Windows sign-in for it. Use this for trial runs and for RETRY.
+
+### Changes and corrections
+Every upload re-sends all past seasons. The importer never overwrites a row it already loaded: an unchanged row is skipped and a changed one is **held** (`HISTORICAL_PAYLOAD_CHANGED`). This section (after *Holds and rejects*) handles those rows and fixes made in the master database:
+
+- **Check changed rows** compares each held row, column by column, with the last loaded Access version and with any correction already made, then lets an administrator **accept the Access values** or **keep the master values**. The decision is logged, so the same values in a later upload show as already settled.
+- **Fix a value in the master database** corrects an imported Access row (table + ID + column). Because the fix is recorded in Access terms, a later upload that still has the old value shows *Old value, fix kept* and nothing is undone.
+- **Site Data** and **Net Data** fixes update the master record in the same transaction by re-running the importer's own row loader on the corrected row (a Site Data fix also re-runs the loader for that event's nets, so set/pull times follow the site date). **Other tables** use insert-only loaders: the fix is logged as *MANUAL* and the master row is updated by hand.
+- `ID` and `Site_Code` are locked (changing them re-links records).
+- Each write needs your name, a reason and `APPLY` (plus the database name on PRODUCTION), takes the importer's `sp_getapplock`, and waits if an import is running.
+- Needs `sql/51_source_corrections.sql` in that database; until then the section says so. The administrator's login needs INSERT on `irbs.source_correction` (an importer login already has the UPDATE rights on the Harvest tables).
 
 ### Good to know
 - One import job runs at a time (for everyone). Previews fingerprint the whole IRBS schema, so a preview can take minutes on production. The log shows progress.

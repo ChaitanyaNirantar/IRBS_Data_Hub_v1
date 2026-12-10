@@ -2,7 +2,7 @@
     python make_posit_bundle.py
     rsconnect deploy api --entrypoint app:app --title "IRBS Data Hub" .
 (In Posit Publisher, include: app.py, chat.py, portal_core.py, hub.html, xlsx.mini.min.js,
- leaflet.min.js, leaflet.css, IRBS_Import_Readable.py, import_service.py, requirements.txt and brand/.)
+ leaflet.min.js, leaflet.css, IRBS_Import_Readable.py, import_service.py, corrections.py, requirements.txt and brand/.)
 """
 import shutil
 from pathlib import Path

@@ -740,6 +740,19 @@ a{color:var(--accent-ink)}
     <div class="tbl-wrap" id="upIssues"></div>
   </div>
   <div class="card" style="margin-top:16px">
+    <div class="toolbar" style="margin:0"><h2 style="margin:0">Changes and corrections</h2>
+      <button class="btn sm" type="button" id="upCorrLoad">Check changed rows</button></div>
+    <p class="hint">Every upload includes all past seasons. The importer never overwrites a row it already loaded: a row that changed in Access is <b>held</b>. Here you see what changed in each held row, column by column, next to any correction already made in the master database, and you <b>accept the Access values</b> or <b>keep the master values</b>. Decisions are logged, so the same values in a later upload are recognised. Site Data and Net Data fixes update the master record with the importer's own loader; other tables are logged and the master row is updated by hand.</p>
+    <div id="upCorrHeld"><div class="empty">Click <b>Check changed rows</b>. It compares each held row with the last loaded version, which can take a moment.</div></div>
+    <h3 style="margin:18px 0 4px">Fix a value in the master database</h3>
+    <p class="hint">For a value that is wrong in an imported Access row. The fix is recorded in Access terms (table, ID, column), so later uploads of the old value don't undo it.</p>
+    <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,160px) auto">
+      <label class="f">Access table<select id="upCorrSrc"></select></label>
+      <label class="f">Access ID<input id="upCorrId" autocomplete="off" inputmode="numeric"></label>
+      <button class="btn" type="button" id="upCorrOpen">Open row</button></div>
+    <div id="upCorrRow" style="margin-top:10px"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
     <h2>Batches in this database</h2>
     <p class="hint">Each Access file imported so far, with the phases approved and who approved them.</p>
     <div class="tbl-wrap" id="upBatches"></div>
@@ -2167,6 +2180,9 @@ async function upInit(){
   drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
   drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) upUpload(f); });
+  $("upCorrLoad").onclick = upCorrHeld;
+  $("upCorrOpen").onclick = () => upCorrRow($("upCorrSrc").value, $("upCorrId").value.trim());
+  $("upCorrId").addEventListener("keydown", e => { if (e.key === "Enter") $("upCorrOpen").click(); });
   upSetMode("IMPORT", true);
   await upRefresh();
 }
@@ -2184,6 +2200,7 @@ async function upRefresh(){
     ["Running now", s.running ? esc(s.running.label) : "Nothing", s.running ? `by ${esc(s.running.owner)}` : "One import job at a time", s.running ? "var(--accent)" : "var(--border-2)"],
   ].map(([l, v, f, c]) => `<div class="kpi" style="--kc:${c}"><div class="l">${l}</div><div class="v" style="font-size:19px;overflow-wrap:anywhere">${v}</div><div class="f">${f}</div></div>`).join("");
   $("upSend").disabled = !s.access_driver || !s.importer_ok;
+  if (!$("upCorrSrc").options.length) $("upCorrSrc").innerHTML = (s.correction_sources || []).map(x => `<option>${esc(x)}</option>`).join("");
   if (s.running && (!UP.job || UP.job.id !== s.running.id)) upWatch(s.running, null);
   await upLoadOverview();
   if (UP.batch) await upLoadPhases(); else upRenderMain();
@@ -2396,6 +2413,104 @@ function upReview(){
         Object.entries(v.sources).map(([s,x]) => `<tr><td>${esc(s)}</td><td class="num">${fmt(x.mapped_source_rows)}</td><td class="num">${fmt(x.unmapped_source_rows)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       ${(v.limitations || []).map(l => `<div class="fine" style="margin-top:6px">Limitation: ${esc(l)}</div>`).join("")}`;
   });
+}
+
+// ---------- changes and corrections ----------
+const CORR_CHIP = {ACCESS_CHANGE:["c-warn","Changed in Access"], CONFLICT:["c-err","Conflict"], MATCHES_MASTER:["c-ok","Same as master"],
+  OLD_VALUE_FIX_KEPT:["c-ok","Old value, fix kept"], ALREADY_REJECTED:["c-neutral","Rejected before"]};
+function corrVal(v){ return v === "<NULL>" ? `<span class="fine">(empty)</span>` : esc(v); }
+function corrChip(st){ const c = CORR_CHIP[st] || ["c-neutral", st]; return `<span class="chip ${c[0]}">${esc(c[1])}</span>`; }
+function corrNotInstalled(t){ return `<div class="note" style="border-color:var(--warn)">The corrections log isn't installed in <b>${esc(t.database)}</b>. Run <code>sql/51_source_corrections.sql</code> in SSMS (see DEPLOY.md).</div>`; }
+function corrApproveBox(t, label){
+  const prod = t.environment === "production";
+  return `<div class="approve ${prod ? "prod" : ""}"><b>${esc(label)} on ${esc(t.database)}</b> ${envChip(t.environment)}
+    <div class="row2"><label class="f">Your name<input data-cf="by" autocomplete="name" value="${esc(getName())}"></label>
+      <label class="f">Type APPLY<input data-cf="confirm" autocomplete="off" placeholder="APPLY"></label>
+      ${prod ? `<label class="f">Type the database name<input data-cf="db" autocomplete="off" placeholder="${esc(t.database)}"></label>` : ""}</div>
+    <label class="f" style="margin-top:8px">Why (kept with the correction)<textarea data-cf="reason" rows="2"></textarea></label></div>
+    <div data-cf="result"></div>`;
+}
+function corrApproval(t, root){
+  const el = k => root.querySelector(`[data-cf="${k}"]`);
+  const by = el("by").value.trim(), reason = el("reason").value.trim(), confirm = el("confirm").value.trim(), db = el("db") ? el("db").value.trim() : null;
+  if (!by){ el("by").focus(); toast("Enter your name.", true); return null; }
+  if (!reason){ el("reason").focus(); toast("Say why.", true); return null; }
+  if (confirm.toUpperCase() !== "APPLY"){ el("confirm").focus(); toast("Type APPLY to approve.", true); return null; }
+  if (t.environment === "production" && db !== t.database){ el("db").focus(); toast("Type the database name exactly.", true); return null; }
+  setName(by);
+  return {by, reason, confirm, confirm_database:db, target:UP.target};
+}
+function corrDone(r){
+  return `<div class="note" style="border-color:${r.master_status === "MANUAL" ? "var(--warn)" : "var(--ok)"}"><b>Recorded ${fmt(r.recorded)} value${r.recorded === 1 ? "" : "s"}</b> (${esc(r.columns.join(", "))}).<br>${esc(r.master_note || "")}${r.master_status === "MANUAL" ? "<br><b>The master row still has to be updated by hand.</b>" : ""}</div>`;
+}
+async function upCorrHeld(){
+  const box = $("upCorrHeld");
+  box.innerHTML = `<div class="loading"><span class="spinner"></span> Comparing held rows with the last loaded versions…</div>`;
+  let d;
+  try { d = await api(`api/admin/corrections/held?target=${UP.target}`); }
+  catch(e){ if (e.message !== "401") box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  UP.corr = d;
+  if (!d.installed){ box.innerHTML = corrNotInstalled(d.target); return; }
+  if (!d.rows.length){ box.innerHTML = `<div class="empty">No changed rows are held. Every upload so far matches what was loaded (or was already decided).</div>`; return; }
+  box.innerHTML = `<p class="fine" style="margin:0 0 6px"><b>${fmt(d.needing_decision)}</b> of ${fmt(d.rows.length)} changed row${d.rows.length === 1 ? "" : "s"} need a decision.${d.truncated ? " Showing the first 500 held rows." : ""}</p>
+    <div class="tbl-wrap" style="max-height:420px"><table><thead><tr><th>Access table</th><th>ID</th><th>Latest upload</th><th class="num">Need a decision</th><th class="num">Already settled</th><th>Master update</th></tr></thead><tbody>${
+    d.rows.map((r,i) => `<tr class="clickable" data-corr="${i}"><td>${esc(r.source_table)}</td><td>${esc(r.source_id)}</td><td>${esc(fmtDate(r.uploaded_at))}<div class="fine">${esc(r.source_name)}</div></td>
+      <td class="num">${r.no_baseline ? `<span class="fine">no earlier copy</span>` : r.needs_decision ? `<b>${fmt(r.needs_decision)}</b>` : "–"}</td><td class="num">${fmt(r.resolved)}</td>
+      <td>${r.master.auto ? `<span class="chip c-ok">Automatic</span>` : `<span class="chip c-neutral">By hand</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+  box.querySelectorAll("[data-corr]").forEach(tr => tr.onclick = () => upCorrDecide(d.rows[+tr.dataset.corr], d.target));
+}
+function upCorrDecide(r, t){
+  const table = r.fields.length ? `<div class="tbl-wrap"><table><thead><tr><th>Column</th><th>Loaded before</th><th>Master now</th><th>In this upload</th><th>Status</th></tr></thead><tbody>${
+      r.fields.map(f => `<tr><td><b>${esc(f.column)}</b>${f.locked ? ` <span class="chip c-neutral">locked</span>` : ""}</td><td>${corrVal(f.loaded)}</td><td>${corrVal(f.master)}</td><td>${f.needs_decision ? `<b>${corrVal(f.incoming)}</b>` : corrVal(f.incoming)}</td>
+        <td title="${esc(f.explain)}">${corrChip(f.status)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="note">${r.no_baseline ? "The importer has no earlier loaded copy of this row, so it can't be compared. Check it in Access and use Retry on the test database." : "No column differs any more."}</div>`;
+  const body = `<p class="fine">Held by the importer: <code>${esc(r.reason)}</code> · upload <code>${shortB(r.batch_id)}</code> (${esc(r.source_name)})</p>${table}
+    <p class="fine" style="margin-top:8px">${esc(r.master.text)}</p>
+    ${r.locked.length ? `<div class="note" style="border-color:var(--warn)">${esc(r.locked.join(", "))} changed. Locked columns can't be accepted here; keep the master values and fix it by hand if needed.</div>` : ""}
+    ${r.needs_decision ? corrApproveBox(t, `Decide ${r.needs_decision} column${r.needs_decision === 1 ? "" : "s"}`) : ""}`;
+  const foot = r.needs_decision ? `<button class="btn ${t.environment === "production" ? "danger" : "primary"}" type="button" id="cfAccept" ${r.locked.length ? "disabled" : ""}>Accept Access values</button>
+    <button class="btn" type="button" id="cfKeep">Keep master values</button>` : "";
+  openDrawer(`${r.source_table} · ID ${r.source_id}`, `${fmt(r.needs_decision)} column${r.needs_decision === 1 ? "" : "s"} to decide`, body, foot);
+  const go = async decision => {
+    const a = corrApproval(t, $("drBody")); if (!a) return;
+    ["cfAccept","cfKeep"].forEach(id => $(id) && ($(id).disabled = true));
+    try {
+      const res = await api("api/admin/corrections/decide", {json:{...a, source:r.source_table, id:r.source_id, batch:r.batch_id, decision}});
+      $("drBody").querySelector('[data-cf="result"]').innerHTML = corrDone(res); $("drFoot").innerHTML = ""; $("drFoot").hidden = true; upCorrHeld();
+    } catch(e){ if (e.message !== "401"){ toast(e.message, true); ["cfAccept","cfKeep"].forEach(id => $(id) && ($(id).disabled = id === "cfAccept" && r.locked.length > 0)); } }
+  };
+  if ($("cfAccept")) $("cfAccept").onclick = () => go("ACCEPT");
+  if ($("cfKeep")) $("cfKeep").onclick = () => go("KEEP");
+}
+async function upCorrRow(source, id){
+  const box = $("upCorrRow");
+  if (!source || !id){ toast("Choose an Access table and type an ID.", true); return; }
+  box.innerHTML = `<div class="loading"><span class="spinner"></span></div>`;
+  let d;
+  try { d = await api(`api/admin/corrections/row?target=${UP.target}&source=${encodeURIComponent(source)}&id=${encodeURIComponent(id)}`); }
+  catch(e){ if (e.message !== "401") box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (!d.installed){ box.innerHTML = corrNotInstalled(d.target); return; }
+  const t = d.target;
+  box.innerHTML = `<p class="fine">${esc(d.master.text)} Change the values to fix, leave the rest. An empty box means an empty Access cell.</p>
+    <div class="tbl-wrap" style="max-height:420px"><table><thead><tr><th>Column</th><th>Loaded from Access</th><th>Value now</th></tr></thead><tbody>${
+    d.columns.map((c,i) => `<tr><td><b>${esc(c.column)}</b>${c.corrected ? ` <span class="chip c-warn">corrected</span>` : ""}</td><td>${corrVal(c.loaded)}</td>
+      <td>${c.locked ? `<span title="${esc(c.locked)}">${corrVal(c.current)} <span class="chip c-neutral">locked</span></span>` : `<input data-col="${i}" value="${esc(c.current === "<NULL>" ? "" : c.current)}" style="width:100%">`}</td></tr>`).join("")}</tbody></table></div>
+    ${corrApproveBox(t, `Fix ${d.source_table} ID ${d.source_id}`)}
+    <div style="margin-top:10px"><button class="btn ${t.environment === "production" ? "danger" : "primary"}" type="button" id="cfFix">Record the fix</button></div>
+    ${d.history.length ? `<details class="help" style="margin-top:10px"><summary>Correction history (${fmt(d.history.length)})</summary><div class="tbl-wrap" style="max-height:260px;margin-top:6px"><table><thead><tr><th>When</th><th>Who</th><th>Column</th><th>Decision</th><th>Value</th><th>Master</th><th>Why</th></tr></thead><tbody>${
+      d.history.map(h => `<tr><td>${esc(fmtDate(h.decided_at))}</td><td>${esc(h.decided_by)}<div class="fine">${esc(h.decided_login)}</div></td><td>${esc(h.column_name)}</td><td>${esc(h.origin)}</td>
+        <td>${corrVal(h.origin === "ACCESS_REJECTED" ? h.incoming_value : h.master_value)}</td><td>${esc(h.master_status)}</td><td class="wrap">${esc(h.reason)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
+  $("cfFix").onclick = async () => {
+    const changes = {};
+    box.querySelectorAll("[data-col]").forEach(inp => { const c = d.columns[+inp.dataset.col], v = inp.value.trim();
+      if ((v === "" ? "<NULL>" : v) !== c.current) changes[c.column] = v; });
+    if (!Object.keys(changes).length){ toast("Change at least one value.", true); return; }
+    const a = corrApproval(t, box); if (!a) return;
+    $("cfFix").disabled = true;
+    try { const r = await api("api/admin/corrections/fix", {json:{...a, source:d.source_table, id:d.source_id, changes}});
+      await upCorrRow(d.source_table, d.source_id); const res = box.querySelector('[data-cf="result"]'); if (res) res.innerHTML = corrDone(r); }
+    catch(e){ if (e.message !== "401") toast(e.message, true); $("cfFix").disabled = false; }
+  };
 }
 
 // ---------- start ----------

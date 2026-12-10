@@ -12,7 +12,7 @@ Server login and sees these tabs:
 | **Data entry** | Enter a new sampling event (site, water, nets, fish counts, weights). Check it, then submit it. It's **held for review**. | role `irbs_data_entry` |
 | **Ask IRBS** | Ask a question in plain English ("How many fish were sampled in 2021?"). A local model (Ollama) writes the SQL, the app runs it read-only and answers, showing the SQL and the result table. | SELECT on `irbs.vw_harvest_*`; Ollama running (see DEPLOY.md §5) |
 | **Database guide** | How the database is organised: how Access rows flow into the master tables, where each Access table goes (with column-by-column mapping), a live list of tables and columns, and tools to trace an Access row to its master records (and back). | SELECT on the tables you want to look into |
-| **Data upload** | Administrators only. Upload an Access file and import it with the verified importer, phase by phase (Review / Import / Retry), with previews, typed approvals, reports, and the holds and rejects across batches. | login listed in `IRBS_ADMIN_LOGINS`; the importer's write permissions; a Windows host with the Access driver (DEPLOY.md §5) |
+| **Data upload** | Administrators only. Upload an Access file and import it with the verified importer, phase by phase (Review / Import / Retry), with previews, typed approvals, reports, and the holds and rejects across batches. **Changes and corrections**: see what changed in held rows and accept or keep them, and fix imported values in the master database without a later upload undoing the fix (`sql/51_source_corrections.sql`). | login listed in `IRBS_ADMIN_LOGINS`; the importer's write permissions; a Windows host with the Access driver (DEPLOY.md §5) |
 | **Review** | Shown only to reviewers. Approve to load into the master Harvest tables, or reject with a reason. | role `irbs_data_reviewer` |
 
 ## How Ask IRBS works
@@ -62,6 +62,9 @@ Every question and the SQL it produced are written to the audit log.
 4. Toby runs the permission block at the bottom of 45 and 47. It creates the
    `irbs_data_entry` and `irbs_data_reviewer` roles and adds logins to them.
    Only the reviewer role can approve.
+5. For the Data upload tab: `sql/50_source_coverage_views.sql` and
+   `sql/51_source_corrections.sql` (the corrections log), after the importer's install phase.
+   The full list is in DEPLOY.md.
 
 ## Run it
 
